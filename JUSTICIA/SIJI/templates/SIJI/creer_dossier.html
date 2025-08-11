@@ -1,0 +1,1173 @@
+{% extends 'SIJI/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- En-tête avec gradient -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="header-gradient p-4 rounded-3 shadow-sm">
+                <div class="d-flex align-items-center">
+                    <div class="header-icon me-3">
+                        <i class="fas fa-plus-circle"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-white mb-1 fw-bold">Créer un Nouveau Dossier</h2>
+                        <p class="text-white-50 mb-0">Saisissez les informations du dossier judiciaire</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form id="dossierForm" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <!-- Section Informations du Dossier -->
+        <div class="card modern-card mb-4">
+            <div class="card-header modern-header">
+                <div class="d-flex align-items-center">
+                    <div class="section-icon me-3">
+                        <i class="fas fa-folder-open"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold">Informations du Dossier</h5>
+                        <small class="text-muted">Détails généraux de l'affaire</small>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <div class="col-lg-6">
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control modern-input" id="id_numerodossier" 
+                                   name="numerodossier" placeholder="Numéro du dossier" required>
+                            <label for="id_numerodossier">
+                                <i class="fas fa-hashtag me-2 text-primary"></i>Numéro du dossier
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control modern-input" id="id_previsions" 
+                                   name="previsions" placeholder="Prévisions" required>
+                            <label for="id_previsions">
+                                <i class="fas fa-gavel me-2 text-primary"></i>Prévisions
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control modern-input" id="id_plaignant" 
+                                   name="plaignant" placeholder="Plaignant" required>
+                            <label for="id_plaignant">
+                                <i class="fas fa-user-injured me-2 text-primary"></i>Plaignant
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            <input type="text" class="form-control modern-input" id="id_temoins" 
+                                   name="temoins" placeholder="Témoins" required>
+                            <label for="id_temoins">
+                                <i class="fas fa-users me-2 text-primary"></i>Témoins
+                            </label>
+                        </div>
+                        
+                        <!-- Zone d'upload avec aperçu -->
+                        <div class="file-upload-section mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-file-upload me-2 text-primary"></i> Ajouter une preuve (fichier)
+                            </label>
+                            <div class="file-upload-container">
+                                <input type="file" class="form-control" id="id_preuve_upload" name="preuve_upload">
+                                <div class="file-preview mt-2" id="preuve-preview"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-6">
+                        <div class="form-floating mb-3">
+                            {{ dossier_form.centre_police }}
+                            <label for="id_centre_police">
+                                <i class="fas fa-shield-alt me-2 text-primary"></i>Centre de police
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            <input type="date" class="form-control modern-input date-input" id="id_date_arrestation" 
+                                   name="date_arrestation">
+                            <label for="id_date_arrestation">
+                                <i class="fas fa-calendar-alt me-2 text-primary"></i>Date d'arrestation
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            <input type="date" class="form-control modern-input date-input" id="id_date_mandat_arret" 
+                                   name="date_mandat_arret">
+                            <label for="id_date_mandat_arret">
+                                <i class="fas fa-calendar-check me-2 text-primary"></i>Date du mandat d'arrêt
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            <input type="date" class="form-control modern-input date-input" id="id_date_confirmation" 
+                                   name="date_confirmation">
+                            <label for="id_date_confirmation">
+                                <i class="fas fa-calendar-plus me-2 text-primary"></i>Date de confirmation
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Informations Civiles -->
+        <div class="card modern-card mb-4">
+            <div class="card-header modern-header">
+                <div class="d-flex align-items-center">
+                    <div class="section-icon me-3">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                    <div>
+                        <h5 class="mb-0 fw-bold">Informations du Prévenu</h5>
+                        <small class="text-muted">Données personnelles et identification</small>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <!-- Colonne gauche -->
+                    <div class="col-lg-6">
+                        <div class="form-floating mb-3">
+                            {{ civile_form.idnn }}
+                            <label for="id_idnn">
+                                <i class="fas fa-id-card me-2 text-success"></i>Numéro IDNN
+                            </label>
+                        </div>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    {{ civile_form.nom }}
+                                    <label for="id_nom">
+                                        <i class="fas fa-user me-2 text-success"></i>Nom
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    {{ civile_form.postnom }}
+                                    <label for="id_postnom">
+                                        <i class="fas fa-user me-2 text-success"></i>Postnom
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    {{ civile_form.prenom }}
+                                    <label for="id_prenom">
+                                        <i class="fas fa-user me-2 text-success"></i>Prénom
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ civile_form.genre }}
+                                    <label for="id_genre">
+                                        <i class="fas fa-venus-mars me-2 text-success"></i>Genre
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    {{ civile_form.profession }}
+                                    <label for="id_profession">
+                                        <i class="fas fa-briefcase me-2 text-success"></i>Profession
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            {{ civile_form.village }}
+                            <label for="id_village">
+                                <i class="fas fa-home me-2 text-success"></i>Village
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            {{ civile_form.territoire }}
+                            <label for="id_territoire">
+                                <i class="fas fa-map me-2 text-success"></i>Territoire
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            {{ civile_form.groupesanguin }}
+                            <label for="id_groupesanguin">
+                                <i class="fas fa-tint me-2 text-success"></i>Groupe sanguin
+                            </label>
+                        </div>
+                        
+                        <!-- Zone d'upload de photo avec aperçu -->
+                        <div class="file-upload-section mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-camera me-2 text-success"></i> Photo du prévenu
+                            </label>
+                            <div class="file-upload-container">
+                                {{ civile_form.photo }}
+                                <div class="file-preview mt-2" id="photo-preview"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Colonne droite -->
+                    <div class="col-lg-6">
+                        <div class="form-floating mb-3">
+                            <select name="province" id="id_province" class="form-select modern-select" required>
+                                <option value="">Sélectionner une province</option>
+                                {% for province in provinces %}
+                                    <option value="{{ province.codepostaleprovince }}">{{ province.nom }}</option>
+                                {% endfor %}
+                            </select>
+                            <label for="id_province">
+                                <i class="fas fa-map-marked-alt me-2 text-success"></i>Province
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            <select name="ville" id="id_ville" class="form-select modern-select" required>
+                                <option value="">Sélectionner une ville</option>
+                                {% for ville in villes %}
+                                    <option value="{{ ville.codepostaleville }}">{{ ville.nom }}</option>
+                                {% endfor %}
+                            </select>
+                            <label for="id_ville">
+                                <i class="fas fa-city me-2 text-success"></i>Ville
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            <select name="commune" id="id_commune" class="form-select modern-select" required>
+                                <option value="">Sélectionner une commune</option>
+                                {% for commune in communes %}
+                                    <option value="{{ commune.numeroCommune }}">{{ commune.nom }}</option>
+                                {% endfor %}
+                            </select>
+                            <label for="id_commune">
+                                <i class="fas fa-building me-2 text-success"></i>Commune
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            {{ civile_form.adresse }}
+                            <label for="id_adresse">
+                                <i class="fas fa-map-marker-alt me-2 text-success"></i>Adresse
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            {{ civile_form.numeromaison }}
+                            <label for="id_numeromaison">
+                                <i class="fas fa-home me-2 text-success"></i>Numéro de maison
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            {{ civile_form.avenue_historique }}
+                            <label for="id_avenue_historique">
+                                <i class="fas fa-road me-2 text-success"></i>Avenue historique
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            {{ civile_form.telephone }}
+                            <label for="id_telephone">
+                                <i class="fas fa-phone me-2 text-success"></i>Téléphone
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            {{ civile_form.email }}
+                            <label for="id_email">
+                                <i class="fas fa-envelope me-2 text-success"></i>Email
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            {{ civile_form.nompere }}
+                            <label for="id_nompere">
+                                <i class="fas fa-male me-2 text-success"></i>Nom du père
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            {{ civile_form.nommere }}
+                            <label for="id_nommere">
+                                <i class="fas fa-female me-2 text-success"></i>Nom de la mère
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            {{ civile_form.taille }}
+                            <label for="id_taille">
+                                <i class="fas fa-ruler-vertical me-2 text-success"></i>Taille (cm)
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            {{ civile_form.poids }}
+                            <label for="id_poids">
+                                <i class="fas fa-weight me-2 text-success"></i>Poids (kg)
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            {{ civile_form.couleurcheveux }}
+                            <label for="id_couleurcheveux">
+                                <i class="fas fa-palette me-2 text-success"></i>Cheveux
+                            </label>
+                        </div>
+                        
+                        <div class="form-floating mb-3">
+                            {{ civile_form.couleuryeux }}
+                            <label for="id_couleuryeux">
+                                <i class="fas fa-eye me-2 text-success"></i>Yeux
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Description avec éditeur enrichi -->
+        <!-- Section Description avec éditeur enrichi -->
+<div class="card modern-card mb-4">
+    <div class="card-header modern-header">
+        <div class="d-flex align-items-center">
+            <div class="section-icon me-3">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div>
+                <h5 class="mb-0 fw-bold">Description Détaillée de l'Affaire</h5>
+                <small class="text-muted">Rédigez un rapport complet et détaillé</small>
+            </div>
+        </div>
+    </div>
+    <div class="card-body p-4">
+        <div id="word-like-editor" class="word-editor-container">
+            <div class="editor-toolbar">
+                <!-- Menu Fichier -->
+                <div class="menu">
+                    <button type="button" class="menu-btn">Fichier</button>
+                    <button type="button" class="menu-btn">Accueil</button>
+                    <button type="button" class="menu-btn">Insertion</button>
+                    <button type="button" class="menu-btn">Mise en page</button>
+                    <button type="button" class="menu-btn">Révision</button>
+                    <button type="button" class="menu-btn">Affichage</button>
+                </div>
+                
+                <!-- Barre d'outils -->
+                <div class="toolbar-grid">
+                    <!-- Style de police -->
+                    <div class="toolbar-group">
+                        <select class="form-select form-select-sm" id="fontFamily">
+                            <option value="Arial">Arial</option>
+                            <option value="Times New Roman">Times New Roman</option>
+                            <option value="Calibri">Calibri</option>
+                            <option value="Courier New">Courier New</option>
+                        </select>
+                        
+                        <select class="form-select form-select-sm" id="fontSize">
+                            <option value="1">8</option>
+                            <option value="2">10</option>
+                            <option value="3" selected>12</option>
+                            <option value="4">14</option>
+                            <option value="5">18</option>
+                            <option value="6">24</option>
+                            <option value="7">36</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Formatage -->
+                    <div class="toolbar-group">
+                        <button type="button" class="btn btn-sm btn-tool" data-command="bold" title="Gras">
+                            <i class="fas fa-bold"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-tool" data-command="italic" title="Italique">
+                            <i class="fas fa-italic"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-tool" data-command="underline" title="Souligné">
+                            <i class="fas fa-underline"></i>
+                        </button>
+                        
+                        <div class="divider"></div>
+                        
+                        <button type="button" class="btn btn-sm btn-tool" data-command="justifyLeft" title="Aligner à gauche">
+                            <i class="fas fa-align-left"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-tool" data-command="justifyCenter" title="Centrer">
+                            <i class="fas fa-align-center"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-tool" data-command="justifyRight" title="Aligner à droite">
+                            <i class="fas fa-align-right"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-tool" data-command="justifyFull" title="Justifier">
+                            <i class="fas fa-align-justify"></i>
+                        </button>
+                        
+                        <div class="divider"></div>
+                        
+                        <button type="button" class="btn btn-sm btn-tool" data-command="insertUnorderedList" title="Liste à puces">
+                            <i class="fas fa-list-ul"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-tool" data-command="insertOrderedList" title="Liste numérotée">
+                            <i class="fas fa-list-ol"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Insertion -->
+                    <div class="toolbar-group">
+                        <button type="button" class="btn btn-sm btn-tool" id="insertImage" title="Insérer une image">
+                            <i class="fas fa-image"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-tool" id="insertTable" title="Insérer un tableau">
+                            <i class="fas fa-table"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-tool" id="insertLink" title="Insérer un lien">
+                            <i class="fas fa-link"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="editor-content" 
+                 id="wordEditor" 
+                 contenteditable="true" 
+                 spellcheck="true"
+                 data-placeholder="Saisissez la description détaillée de l'affaire judiciaire...">
+            </div>
+            
+            <textarea id="id_description" name="description" style="display: none;" required></textarea>
+        </div>
+    </div>
+</div>
+
+        <!-- Boutons d'action -->
+        <div class="row">
+            <div class="col-12">
+                <div class="action-buttons">
+                    <a href="{% url 'dashboard_militaire' %}" class="btn btn-outline-secondary btn-lg me-3">
+                        <i class="fas fa-times me-2"></i>Annuler
+                    </a>
+                    <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                        <i class="fas fa-save me-2"></i>Créer le Dossier
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+    // Fonction pour récupérer le cookie CSRF
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Configuration globale d'AJAX
+    $.ajaxSetup({
+        beforeSend: function(xhr, settings) {
+            if (!/^(GET|HEAD|OPTIONS|TRACE)$/i.test(settings.type) && !this.crossDomain) {
+                xhr.setRequestHeader("X-CSRFToken", getCookie('csrftoken'));
+            }
+        }
+    });
+
+    // Prévisualisation de la photo
+    $('#id_photo').change(function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                $('#photo-preview').html(`<img src="${e.target.result}" alt="Photo" class="img-thumbnail" style="max-height: 200px;">`);
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Prévisualisation de la preuve (document)
+    $('#id_preuve_upload').change(function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const fileType = file.type.split('/')[0];
+                let previewHTML = '';
+                
+                if (fileType === 'image') {
+                    previewHTML = `<img src="${e.target.result}" class="img-thumbnail" style="max-height: 200px;">`;
+                } else {
+                    previewHTML = `
+                        <div class="alert alert-info p-2">
+                            <i class="fas fa-file fa-2x me-2"></i>
+                            <div>
+                                <div class="fw-bold">${file.name}</div>
+                                <div>${formatFileSize(file.size)}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                $('#preuve-preview').html(previewHTML);
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Fonction pour formater la taille du fichier
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    // Synchronisation du contenu de l'éditeur avec le textarea caché
+    var editor = document.getElementById('richTextEditor');
+    function syncEditorToTextarea() {
+        var textarea = document.getElementById('id_description');
+        textarea.value = editor.innerHTML;
+    }
+    
+    // À chaque modification dans l'éditeur
+    if (editor) {
+        editor.addEventListener('input', syncEditorToTextarea);
+    }
+    
+    // Avant la soumission du formulaire
+    var form = document.getElementById('dossierForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            syncEditorToTextarea();
+        });
+    }
+
+    // Éditeur de texte riche
+    $('.editor-toolbar button').click(function() {
+        const command = $(this).data('command');
+        document.execCommand(command, false, null);
+        $('#id_description').trigger('input');
+    });
+    
+    // Changer la taille de la police
+    $('#fontSize').change(function() {
+        const size = $(this).val();
+        document.execCommand('fontSize', false, size);
+        $('#id_description').trigger('input');
+    });
+    
+    // Mode plein écran
+    $('#fullscreen').click(function() {
+        const editorContainer = $('.rich-text-editor-container');
+        const icon = $(this).find('i');
+        
+        if (editorContainer.hasClass('fullscreen-mode')) {
+            editorContainer.removeClass('fullscreen-mode');
+            icon.removeClass('fa-compress').addClass('fa-expand');
+            $(this).attr('title', 'Plein écran');
+        } else {
+            editorContainer.addClass('fullscreen-mode');
+            icon.removeClass('fa-expand').addClass('fa-compress');
+            $(this).attr('title', 'Quitter le plein écran');
+        }
+    });
+    
+    // Aperçu avant impression
+    $('#printPreview').click(function() {
+        const content = editor.innerHTML;
+        const printWindow = window.open('', '_blank');
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Aperçu - Description de l'affaire</title>
+                <style>
+                    body { font-family: Arial, sans-serif; padding: 20px; }
+                    h1 { border-bottom: 2px solid #333; padding-bottom: 10px; }
+                </style>
+            </head>
+            <body>
+                <h1>Description de l'affaire judiciaire</h1>
+                <div>${content}</div>
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
+    });
+
+    // Gestion de la soumission du formulaire
+    $('#dossierForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        const $submitBtn = $('#submitBtn');
+        $submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Création en cours...');
+        
+        $.ajax({
+            url: window.location.href,
+            method: 'POST',
+            data: new FormData(this),
+            processData: false,
+            contentType: false,
+            success: function(response) {
+                if (response.success) {
+                    // Animation de succès
+                    $submitBtn.html('<i class="fas fa-check me-2"></i> Dossier créé !').removeClass('btn-primary').addClass('btn-success');
+                    
+                    setTimeout(() => {
+                        if (response.redirect) {
+                            window.location.href = response.redirect;
+                        } else {
+                            window.location.reload();
+                        }
+                    }, 1500);
+                } else {
+                    handleFormErrors(response.errors);
+                    resetSubmitButton();
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Erreur:', error);
+                
+                let errorMessage = 'Une erreur est survenue lors de la création du dossier.';
+                if (xhr.responseJSON && xhr.responseJSON.errors) {
+                    handleFormErrors(xhr.responseJSON.errors);
+                } else {
+                    showNotification(errorMessage, 'error');
+                }
+                resetSubmitButton();
+            }
+        });
+    });
+
+    function handleFormErrors(errors) {
+        let errorMessage = 'Veuillez corriger les erreurs suivantes :\n\n';
+        for (let field in errors) {
+            errorMessage += `• ${field}: ${errors[field].join(', ')}\n`;
+            
+            // Surligner le champ en erreur
+            $(`#id_${field}`).addClass('is-invalid');
+        }
+        showNotification(errorMessage, 'error');
+    }
+
+    function resetSubmitButton() {
+        const $submitBtn = $('#submitBtn');
+        $submitBtn.prop('disabled', false).html('<i class="fas fa-save me-2"></i> Créer le Dossier').removeClass('btn-success').addClass('btn-primary');
+    }
+
+    function showNotification(message, type) {
+        const alertClass = type === 'error' ? 'alert-danger' : 'alert-success';
+        const icon = type === 'error' ? 'fas fa-exclamation-triangle' : 'fas fa-check-circle';
+        
+        const notification = $(`
+            <div class="alert ${alertClass} alert-dismissible fade show position-fixed" style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+                <i class="${icon} me-2"></i>${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `);
+        
+        $('body').append(notification);
+        
+        setTimeout(() => {
+            notification.alert('close');
+        }, 5000);
+    }
+
+    // Gestion des cascades Province → Ville → Commune
+    $('#id_province').change(function() {
+        const provinceId = $(this).val();
+        const url = "{% url 'get_villes' 0 %}".replace('0', provinceId);
+
+        $('#id_ville').empty().append('<option value="">Chargement...</option>');
+        $('#id_commune').empty().append('<option value="">Sélectionner une commune</option>');
+
+        if (provinceId) {
+            $.getJSON(url, function(data) {
+                $('#id_ville').empty().append('<option value="">Sélectionner une ville</option>');
+                data.forEach(ville => {
+                    $('#id_ville').append(
+                        `<option value="${ville.codepostaleville}">${ville.nom}</option>`
+                    );
+                });
+            }).fail(function() {
+                $('#id_ville').empty().append('<option value="">Erreur de chargement</option>');
+                showNotification('Erreur lors du chargement des villes', 'error');
+            });
+        } else {
+            $('#id_ville').empty().append('<option value="">Sélectionner une ville</option>');
+        }
+    });
+
+    $('#id_ville').change(function() {
+        const villeId = $(this).val();
+        const url = "{% url 'get_communes' 0 %}".replace('0', villeId);
+
+        $('#id_commune').empty().append('<option value="">Chargement...</option>');
+
+        if (villeId) {
+            $.getJSON(url, function(data) {
+                $('#id_commune').empty().append('<option value="">Sélectionner une commune</option>');
+                data.forEach(commune => {
+                    $('#id_commune').append(
+                        `<option value="${commune.numeroCommune}">${commune.nom}</option>`
+                    );
+                });
+            }).fail(function() {
+                $('#id_commune').empty().append('<option value="">Erreur de chargement</option>');
+                showNotification('Erreur lors du chargement des communes', 'error');
+            });
+        } else {
+            $('#id_commune').empty().append('<option value="">Sélectionner une commune</option>');
+        }
+    });
+
+    // Validation en temps réel
+    $('.modern-input').on('input change', function() {
+        $(this).removeClass('is-invalid');
+    });
+});
+// Éditeur de type Word
+const editor = document.getElementById('wordEditor');
+
+// Synchronisation avec le textarea caché
+function syncEditorToTextarea() {
+    const textarea = document.getElementById('id_description');
+    textarea.value = editor.innerHTML;
+}
+
+// Initialisation de l'éditeur
+if (editor) {
+    editor.addEventListener('input', syncEditorToTextarea);
+    
+    // Commandes de formatage
+    $('.btn-tool').click(function() {
+        const command = $(this).data('command');
+        document.execCommand(command, false, null);
+        syncEditorToTextarea();
+    });
+    
+    // Changer la famille de police
+    $('#fontFamily').change(function() {
+        const font = $(this).val();
+        document.execCommand('fontName', false, font);
+        syncEditorToTextarea();
+    });
+    
+    // Changer la taille de police
+    $('#fontSize').change(function() {
+        const size = $(this).val();
+        document.execCommand('fontSize', false, size);
+        syncEditorToTextarea();
+    });
+    
+    // Insertion d'images
+    $('#insertImage').click(function() {
+        const url = prompt("Entrez l'URL de l'image:");
+        if (url) {
+            document.execCommand('insertImage', false, url);
+            syncEditorToTextarea();
+        }
+    });
+    
+    // Insertion de tableaux
+    $('#insertTable').click(function() {
+        const rows = prompt("Nombre de lignes:", "2");
+        const cols = prompt("Nombre de colonnes:", "2");
+        
+        if (rows && cols) {
+            let tableHTML = '<table class="word-table" border="1">';
+            for (let i = 0; i < rows; i++) {
+                tableHTML += '<tr>';
+                for (let j = 0; j < cols; j++) {
+                    tableHTML += `<td>Cellule ${i+1}-${j+1}</td>`;
+                }
+                tableHTML += '</tr>';
+            }
+            tableHTML += '</table>';
+            
+            document.execCommand('insertHTML', false, tableHTML);
+            syncEditorToTextarea();
+        }
+    });
+    
+    // Insertion de liens
+    $('#insertLink').click(function() {
+        const url = prompt("Entrez l'URL du lien:", "https://");
+        if (url) {
+            const text = prompt("Texte du lien:", "Lien");
+            document.execCommand('insertHTML', false, `<a href="${url}" target="_blank">${text || url}</a>`);
+            syncEditorToTextarea();
+        }
+    });
+}
+
+// Avant la soumission du formulaire
+const form = document.getElementById('dossierForm');
+if (form) {
+    form.addEventListener('submit', function(e) {
+        syncEditorToTextarea();
+    });
+}
+</script>
+
+<style>
+    /* Éditeur de type Word */
+.word-editor-container {
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    background: white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+
+.editor-toolbar {
+    background: #f3f3f3;
+    border-bottom: 1px solid #e0e0e0;
+    padding: 5px 10px;
+}
+
+.menu {
+    display: flex;
+    margin-bottom: 5px;
+    border-bottom: 1px solid #d9d9d9;
+    padding-bottom: 5px;
+}
+
+.menu-btn {
+    background: none;
+    border: none;
+    padding: 5px 10px;
+    font-size: 14px;
+    color: #333;
+    cursor: pointer;
+    border-radius: 3px;
+}
+
+.menu-btn:hover {
+    background-color: #e6e6e6;
+}
+
+.toolbar-grid {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    gap: 10px;
+    padding: 5px 0;
+}
+
+.toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.btn-tool {
+    background: white;
+    border: 1px solid #d9d9d9;
+    border-radius: 3px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-tool:hover {
+    background-color: #f0f0f0;
+}
+
+.divider {
+    width: 1px;
+    height: 24px;
+    background-color: #d9d9d9;
+    margin: 0 5px;
+}
+
+.editor-content {
+    min-height: 400px;
+    padding: 20px;
+    outline: none;
+    font-family: Calibri, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #333;
+}
+
+.editor-content:focus {
+    border: none;
+    box-shadow: none;
+}
+
+.editor-content[data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: #999;
+    font-style: italic;
+}
+
+.word-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+}
+
+.word-table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+}
+
+.word-table td:empty::after {
+    content: " ";
+    display: inline-block;
+    width: 1px;
+}
+/* Styles personnalisés */
+.header-gradient {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+}
+
+.header-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+}
+
+.header-icon i {
+    font-size: 1.8rem;
+    color: white;
+}
+
+.modern-card {
+    border: none;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.modern-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+}
+
+.modern-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-bottom: 1px solid #dee2e6;
+    padding: 1.5rem;
+}
+
+.section-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.section-icon i {
+    font-size: 1.5rem;
+    color: white;
+}
+
+.modern-input {
+    border: 2px solid #e9ecef;
+    border-radius: 15px;
+    padding: 1rem;
+    transition: all 0.3s ease;
+    background: #fafbfc;
+}
+
+.modern-input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+    background: white;
+    transform: translateY(-2px);
+}
+
+.form-floating > label {
+    padding: 1rem;
+    font-weight: 500;
+}
+
+.file-upload-section {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 1.5rem;
+    border: 1px dashed #dee2e6;
+}
+
+.file-preview {
+    min-height: 100px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid #e9ecef;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.action-buttons {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    padding: 2rem;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 15px;
+    padding: 1rem 2rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+}
+
+.btn-outline-secondary {
+    border: 2px solid #6c757d;
+    border-radius: 15px;
+    padding: 1rem 2rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-outline-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(108, 117, 125, 0.2);
+}
+
+/* Animation pour les cartes */
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modern-card {
+    animation: slideInUp 0.6s ease-out;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .header-icon {
+        width: 50px;
+        height: 50px;
+    }
+    
+    .section-icon {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .action-buttons {
+        padding: 1.5rem;
+    }
+    
+    .btn-lg {
+        width: 100%;
+        margin-bottom: 1rem;
+    }
+}
+
+/* Éditeur de texte riche */
+.rich-text-editor-container {
+    border: 1px solid #dee2e6;
+    border-radius: 15px;
+    overflow: hidden;
+    background: white;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.editor-toolbar {
+    background: #f8f9fa;
+    border-bottom: 1px solid #dee2e6;
+    padding: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    border-radius: 15px 15px 0 0;
+}
+
+.editor-content {
+    min-height: 300px;
+    padding: 20px;
+    outline: none;
+    border-radius: 0 0 15px 15px;
+    background: #fff;
+    border: 1px solid #e9ecef;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.editor-content:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15);
+}
+
+.editor-content[data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: #6c757d;
+    font-style: italic;
+}
+
+/* Mode plein écran */
+.fullscreen-mode {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9999;
+    background: #f8f9fa;
+    padding: 20px;
+}
+
+.fullscreen-mode .editor-content {
+    min-height: calc(100vh - 100px);
+}
+</style>
+{% endblock %}

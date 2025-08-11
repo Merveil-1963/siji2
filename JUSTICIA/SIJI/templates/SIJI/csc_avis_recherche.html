@@ -1,0 +1,86 @@
+{% extends 'SIJI/base.html' %}
+{% load static %}
+
+{% block title %}Avis de Recherche - CSC{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Gestion des Avis de Recherche</h2>
+    
+    <!-- Formulaire pour créer un nouvel avis de recherche -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Créer un nouvel avis de recherche</h4>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{% url 'csc_avis_recherche_create' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="detenu" class="form-label">Détenu</label>
+                    <select name="detenu" class="form-select" required>
+                        <option value="">Sélectionner un détenu</option>
+                        {% for detenu in detenus %}
+                        <option value="{{ detenu.id }}">{{ detenu.nom }} {{ detenu.prenom }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label for="date_evasion" class="form-label">Date de l'évasion</label>
+                    <input type="date" name="date_evasion" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea name="description" class="form-control" rows="3" required></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="photo" class="form-label">Photo du détenu</label>
+                    <input type="file" name="photo" class="form-control" accept="image/*">
+                </div>
+                <button type="submit" class="btn btn-primary">Publier l'avis de recherche</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Liste des avis de recherche actifs -->
+    <div class="card">
+        <div class="card-header">
+            <h4>Avis de recherche actifs</h4>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Détenu</th>
+                            <th>Date de l'évasion</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for avis in avis_recherche %}
+                        <tr>
+                            <td>{{ avis.detenu.nom }} {{ avis.detenu.prenom }}</td>
+                            <td>{{ avis.date_evasion }}</td>
+                            <td>
+                                {% if avis.statut == 'actif' %}
+                                <span class="badge bg-warning">Actif</span>
+                                {% else %}
+                                <span class="badge bg-success">Récupéré</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'csc_avis_recherche_detail' avis.id %}" class="btn btn-sm btn-info">Détails</a>
+                                {% if avis.statut == 'actif' %}
+                                <a href="{% url 'csc_avis_recherche_update' avis.id %}" class="btn btn-sm btn-warning">Modifier</a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

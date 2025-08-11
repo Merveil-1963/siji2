@@ -1,0 +1,1682 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head class="no-print">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JUSTICIA - SIJI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Variables CSS Modernes */
+        :root {
+            --primary-color: #1e40af;
+            --primary-dark: #1e3a8a;
+            --primary-light: #3b82f6;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-color: #1f2937;
+            --light-color: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --sidebar-width: 280px;
+            --header-height: 70px;
+            --border-radius: 12px;
+            --border-radius-sm: 8px;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--light-color);
+            color: var(--text-primary);
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        /* Header Styles */
+        .navbar {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            backdrop-filter: blur(10px);
+            border: none;
+            box-shadow: var(--shadow-lg);
+            height: var(--header-height);
+            z-index: 1030;
+            border-bottom: 2px solid var(--border-color); /* Bordure horizontale header */
+        }
+
+        .sidebar-toggle {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 12px;
+            border-radius: var(--border-radius-sm);
+            transition: var(--transition);
+            display: none;
+        }
+
+        .sidebar-toggle:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .navbar-brand {
+            color: white !important;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: var(--border-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 18px;
+        }
+
+        .brand-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .brand-title {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            opacity: 0.8;
+            font-weight: 500;
+        }
+
+        /* Notification Bell */
+        .notification-bell {
+            position: relative;
+            color: white !important;
+            padding: 8px 12px;
+            border-radius: var(--border-radius-sm);
+            transition: var(--transition);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .notification-bell:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: var(--danger-color);
+            color: white;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 10px;
+            min-width: 18px;
+            text-align: center;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* User Profile */
+        .user-profile {
+            color: white !important;
+            padding: 6px 12px;
+            border-radius: var(--border-radius-sm);
+            transition: var(--transition);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .user-profile:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+            font-size: 14px;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .user-role {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        /* Dropdowns */
+        .notification-dropdown {
+            width: 380px;
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            padding: 0;
+            margin-top: 8px;
+        }
+
+        .notification-dropdown .dropdown-header {
+            background: var(--light-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 20px;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+
+        .notification-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notification-item {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            transition: var(--transition);
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .notification-item:hover {
+            background: var(--light-color);
+            color: var(--text-primary);
+        }
+
+        .notification-item.unread {
+            background: rgba(59, 130, 246, 0.05);
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-text {
+            margin: 0 0 4px 0;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .notification-time {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .unread-indicator {
+            width: 8px;
+            height: 8px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            margin-left: 12px;
+            margin-top: 6px;
+        }
+
+        .dropdown-footer {
+            padding: 12px 20px;
+            background: var(--light-color);
+            border-radius: 0 0 var(--border-radius) var(--border-radius);
+        }
+
+        .user-dropdown {
+            width: 280px;
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            padding: 0;
+            margin-top: 8px;
+        }
+
+        .user-dropdown .dropdown-header {
+            background: var(--light-color);
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+        }
+
+        .user-avatar-large {
+            width: 48px;
+            height: 48px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            color: white;
+            font-size: 18px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: white;
+            border-right: 3px solid var(--primary-color); /* Bordure verticale sidebar accentuée */
+            z-index: 1020;
+            transform: translateX(0);
+            transition: var(--transition);
+            box-shadow: 2px 0 8px 0 rgba(30, 64, 175, 0.06); /* Ombre légère */
+        }
+
+        .sidebar-content {
+            height: 100%;
+            overflow-y: auto;
+            padding: 24px 0;
+        }
+
+        .sidebar-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar-content::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 3px;
+        }
+
+        .sidebar-content::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-color);
+        }
+
+        .sidebar-header {
+            padding: 0 24px 24px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+
+        .sidebar-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .sidebar-nav .nav {
+            padding: 0 16px;
+        }
+
+        .sidebar-nav .nav-item {
+            margin-bottom: 4px;
+        }
+
+        .sidebar-nav .nav-link {
+            color: var(--text-secondary);
+            padding: 12px 16px;
+            border-radius: var(--border-radius-sm);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            font-weight: 500;
+            font-size: 14px;
+            text-decoration: none;
+            position: relative;
+        }
+
+        .sidebar-nav .nav-link:hover {
+            background: var(--light-color);
+            color: var(--text-primary);
+            transform: translateX(2px);
+        }
+
+        .sidebar-nav .nav-link.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+            color: white;
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar-nav .nav-link i {
+            width: 20px;
+            margin-right: 12px;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .nav-section {
+            margin-bottom: 32px;
+        }
+
+        .nav-section-title {
+            color: var(--text-muted);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 8px 16px 16px;
+            margin: 0 16px 8px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-section-title i {
+            margin-right: 8px;
+            font-size: 14px;
+        }
+
+        .collapsible {
+            position: relative;
+        }
+
+        .collapse-icon {
+            position: absolute;
+            right: 16px;
+            font-size: 12px;
+            transition: var(--transition);
+        }
+
+        .collapsible[aria-expanded="true"] .collapse-icon {
+            transform: rotate(180deg);
+        }
+
+        .submenu {
+            padding-left: 16px;
+            margin-top: 8px;
+        }
+
+        .submenu .nav-link {
+            padding: 8px 16px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .submenu .nav-link:hover {
+            color: var(--text-primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: 0;
+            min-height: 100vh;
+            transition: var(--transition);
+            background: #f8fafc;
+        }
+        .content-wrapper {
+            padding: 32px;
+            border-radius: var(--border-radius);
+            border: 2px solid #1e293b; /* Bordure foncée et visible autour du dashboard */
+            background: #fff;
+            box-shadow: 0 2px 16px 0 rgba(30, 64, 175, 0.10);
+        }
+
+        /* Sidebar Overlay */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1010;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .sidebar-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            top: 90px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .toast {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 12px;
+            overflow: hidden;
+            min-width: 300px;
+        }
+
+        .toast-content {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        .toast-icon {
+            margin-right: 12px;
+            font-size: 18px;
+        }
+
+        .toast-message {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            margin-left: 12px;
+        }
+
+        .toast-success {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .toast-success .toast-icon {
+            color: var(--success-color);
+        }
+
+        .toast-error {
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .toast-error .toast-icon {
+            color: var(--danger-color);
+        }
+
+        .toast-warning {
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .toast-warning .toast-icon {
+            color: var(--warning-color);
+        }
+
+        .toast-info {
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .toast-info .toast-icon {
+            color: var(--primary-color);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .sidebar-toggle {
+                display: block;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-wrapper {
+                padding: 20px 16px;
+            }
+            
+            .notification-dropdown {
+                width: 320px;
+            }
+            
+            .user-dropdown {
+                width: 240px;
+            }
+            
+            .brand-text {
+                display: none;
+            }
+            
+            .user-info {
+                display: none !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .notification-dropdown {
+                width: 280px;
+            }
+            
+            .content-wrapper {
+                padding: 16px 12px;
+            }
+        }
+
+        /* Utility Classes */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-in-left {
+            animation: slideInLeft 0.3s ease-in-out;
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        /* Focus States */
+        .nav-link:focus,
+        .notification-bell:focus,
+        .user-profile:focus,
+        .sidebar-toggle:focus {
+            outline: 2px solid rgba(59, 130, 246, 0.5);
+            outline-offset: 2px;
+        }
+
+        /* Loading States */
+        .loading {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <!-- SUPPRIMER LA NAVBAR/HEADER COMPLETEMENT -->
+
+<!-- Sidebar -->
+    {% if user.is_authenticated %}
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-content">
+            <div class="dropdown mb-4">
+                <a class="card border-0 shadow-sm p-0 text-decoration-none" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); cursor:pointer;" id="sidebarUserDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="card-body p-3 text-white">
+                        <div class="d-flex align-items-center">
+                            <div class="avatar-circle me-3">
+                                <i class="fas fa-user-shield fa-lg"></i>
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="mb-1 fw-bold">{{ user.username }}</h6>
+                                <div class="small opacity-90">
+                                    {% if user.role == 'secretaire' %}
+                                        Tableau de bord - Secrétaire du Parquet
+                                    {% elif user.role == 'procureur' %}
+                                        Tableau de bord - Procureur de la République
+                                    {% elif user.role == 'magistrat' %}
+                                        Tableau de bord - Magistrat Instructeur
+                                    {% elif user.role == 'chef_division' %}
+                                        Tableau de bord - Chef de Division
+                                    {% elif user.role == 'greffier' %}
+                                        Tableau de bord - Greffier
+                                    {% elif user.role == 'inspecteur' %}
+                                        Tableau de bord - Inspecteur Judiciaire
+                                    {% elif user.role == 'DGM' %}
+                                        Tableau de bord - DGM
+                                    {% elif user.role == 'Chef prison' %}
+                                        Tableau de bord - Chef de Prison
+                                    {% elif user.role == 'Police' %}
+                                        Tableau de bord - Police
+                                    {% elif user.role == 'opj' %}
+                                        Tableau de bord - OPJ
+                                    {% elif user.role == 'bcs' %}
+                                        Tableau de bord - BCS
+                                    {% elif user.role == 'csc' %}
+                                        Tableau de bord - CSC
+                                    {% else %}
+                                        Tableau de bord
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="ms-2">
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+                <ul class="dropdown-menu w-100 mt-1" aria-labelledby="sidebarUserDropdown">
+                    <li class="px-3 py-2">
+                        <div class="fw-bold">{{ user.username }}</div>
+                        <div class="text-muted small">{{ user.role|upper }}</div>
+                    </li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="#"><i class="fas fa-user-cog me-2"></i> Profil</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i> Paramètres</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-2"></i> Déconnexion</a></li>
+                </ul>
+            </div>
+            <div class="sidebar-header">
+                <h5 class="sidebar-title">
+                    <i class="fas fa-tachometer-alt me-2"></i>
+                    Menu Principal
+                </h5>
+            </div>
+            
+            <nav class="sidebar-nav","navbar no-print" >
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'home' %}">
+                            <i class="fas fa-home"></i>
+                            <span>Accueil</span>
+                        </a>
+                    </li>
+                    
+                    <!-- Outils Section -->
+                    <li class="nav-section">
+                        <h6 class="nav-section-title">
+                            <i class="fas fa-tools"></i>
+                            Outils
+                        </h6>
+                        <ul class="nav flex-column">
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'diagnostic_fardes_global' %}">
+                                    <i class="fas fa-chart-line"></i>
+                                    <span>Diagnostic Fardes</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{% url 'toutes_notifications' %}">
+                                    <i class="fas fa-bell"></i>
+                                    <span>Mes Notifications</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- Role-specific menus -->
+                    {% if user.role == 'opj' %}
+                        <li class="nav-section">
+                            <h6 class="nav-section-title">
+                                <i class="fas fa-user-shield"></i>
+                                OPJ
+                            </h6>
+                            <ul class="nav flex-column">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'dashboard_militaire' %}">
+                                        <i class="fas fa-tachometer-alt"></i>
+                                        <span>Dashboard</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link collapsible" data-bs-toggle="collapse" href="#dossiers-opj">
+                                        <i class="fas fa-folder"></i>
+                                        <span>Dossiers</span>
+                                        <i class="fas fa-chevron-down collapse-icon"></i>
+                                    </a>
+                                    <div class="collapse" id="dossiers-opj">
+                                        <ul class="nav flex-column submenu">
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'creer_dossier_judiciaire' %}">
+                                                    <i class="fas fa-plus"></i>
+                                                    <span>Créer Dossier</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'liste_dossiers_opj' %}">
+                                                    <i class="fas fa-folder-open"></i>
+                                                    <span>Mes Dossiers</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'dossiers_retournes_opj' %}">
+                                                    <i class="fas fa-undo"></i>
+                                                    <span>Dossiers Retournés</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'recherche_avancee_dossier' %}">
+                                                    <i class="fas fa-search"></i>
+                                                    <span>Recherche Avancée</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link collapsible" data-bs-toggle="collapse" href="#casiers-opj">
+                                        <i class="fas fa-file-alt"></i>
+                                        <span>Casiers</span>
+                                        <i class="fas fa-chevron-down collapse-icon"></i>
+                                    </a>
+                                    <div class="collapse" id="casiers-opj">
+                                        <ul class="nav flex-column submenu">
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'consulter_casier_opj' %}">
+                                                    <i class="fas fa-eye"></i>
+                                                    <span>Consulter Casiers</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'recherche_casier_idnn_opj' %}">
+                                                    <i class="fas fa-id-card"></i>
+                                                    <span>Par IDNN</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                            </ul>
+                        </li>
+                    {% endif %}
+
+                    {% if user.role == 'procureur' %}
+                        <li class="nav-section">
+                            <h6 class="nav-section-title">
+                                <i class="fas fa-balance-scale"></i>
+                                Procureur
+                            </h6>
+                            <ul class="nav flex-column">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'dashboard_procureur' %}">
+                                        <i class="fas fa-tachometer-alt"></i>
+                                        <span>Dashboard</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link collapsible" data-bs-toggle="collapse" href="#dossiers-procureur">
+                                        <i class="fas fa-folder"></i>
+                                        <span>Dossiers</span>
+                                        <i class="fas fa-chevron-down collapse-icon"></i>
+                                    </a>
+                                    <div class="collapse" id="dossiers-procureur">
+                                        <ul class="nav flex-column submenu">
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'liste_dossiers_recus_procureur' %}">
+                                                    <i class="fas fa-inbox"></i>
+                                                    <span>Dossiers Reçus</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'liste_dossiers_classes_procureur' %}">
+                                                    <i class="fas fa-archive"></i>
+                                                    <span>Dossiers Classés</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'fardes_transmises_procureur' %}">
+                                                    <i class="fas fa-share"></i>
+                                                    <span>Fardes Transmises</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                            </ul>
+                        </li>
+                    {% endif %}
+
+                    {% if user.role == 'magistrat' %}
+                        <li class="nav-section">
+                            <h6 class="nav-section-title">
+                                <i class="fas fa-gavel"></i>
+                                Magistrat
+                            </h6>
+                            <ul class="nav flex-column">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'dashboard_magistrat' %}">
+                                        <i class="fas fa-tachometer-alt"></i>
+                                        <span>Dashboard</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link collapsible" data-bs-toggle="collapse" href="#instructions">
+                                        <i class="fas fa-tasks"></i>
+                                        <span>Instructions</span>
+                                        <i class="fas fa-chevron-down collapse-icon"></i>
+                                    </a>
+                                    <div class="collapse" id="instructions">
+                                        <ul class="nav flex-column submenu">
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'dossiers_assignes_instruction' %}">
+                                                    <i class="fas fa-clipboard-list"></i>
+                                                    <span>À Instruire</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'fardes_transmises_instruire' %}">
+                                                    <i class="fas fa-share"></i>
+                                                    <span>Fardes Transmises</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'fardes_terminees_magistrat' %}">
+                                                    <i class="fas fa-check-circle"></i>
+                                                    <span>Terminées</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'fardes_retournees_par_procureur' %}">
+                                                    <i class="fas fa-undo"></i>
+                                                    <span>Retournées</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                            </ul>
+                        </li>
+                    {% endif %}
+
+                    {% if user.role == 'secretaire' %}
+                        <li class="nav-section">
+                            <h6 class="nav-section-title">
+                                <i class="fas fa-user-tie"></i>
+                                Secrétaire
+                            </h6>
+                            <ul class="nav flex-column">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'dashboard_secretaire' %}">
+                                        <i class="fas fa-tachometer-alt"></i>
+                                        <span>Dashboard</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link collapsible" data-bs-toggle="collapse" href="#dossiers-secretaire">
+                                        <i class="fas fa-folder"></i>
+                                        <span>Dossiers</span>
+                                        <i class="fas fa-chevron-down collapse-icon"></i>
+                                    </a>
+                                    <div class="collapse" id="dossiers-secretaire">
+                                        <ul class="nav flex-column submenu">
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'creer_dossier_parquet' %}">
+                                                    <i class="fas fa-plus"></i>
+                                                    <span>Nouveau Dossier</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'liste_dossiers_crees' %}">
+                                                    <i class="fas fa-folder"></i>
+                                                    <span>Dossiers Créés</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'liste_dossiers_recus_opj' %}">
+                                                    <i class="fas fa-inbox"></i>
+                                                    <span>Reçus OPJ</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'liste_fardes_secretaire' %}">
+                                                    <i class="fas fa-folder-open"></i>
+                                                    <span>Mes Fardes</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link collapsible" data-bs-toggle="collapse" href="#retours-secretaire">
+                                        <i class="fas fa-undo"></i>
+                                        <span>Retours</span>
+                                        <i class="fas fa-chevron-down collapse-icon"></i>
+                                    </a>
+                                    <div class="collapse" id="retours-secretaire">
+                                        <ul class="nav flex-column submenu">
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'liste_dossiers_retournes_chef_division' %}">
+                                                    <i class="fas fa-undo"></i>
+                                                    <span>Retournés Chef Division</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'liste_dossiers_classes' %}">
+                                                    <i class="fas fa-archive"></i>
+                                                    <span>Dossiers Classés</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'liste_dossiers_retournes_apres_magistrat' %}">
+                                                    <i class="fas fa-undo-alt"></i>
+                                                    <span>Retournés après Magistrat</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link collapsible" data-bs-toggle="collapse" href="#recherche-secretaire">
+                                        <i class="fas fa-search"></i>
+                                        <span>Recherche</span>
+                                        <i class="fas fa-chevron-down collapse-icon"></i>
+                                    </a>
+                                    <div class="collapse" id="recherche-secretaire">
+                                        <ul class="nav flex-column submenu">
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'recherche_casier_idnn_secretaire' %}">
+                                                    <i class="fas fa-search"></i>
+                                                    <span>Recherche IDNN</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'recherche_avancee_dossier_secretaire' %}">
+                                                    <i class="fas fa-search-plus"></i>
+                                                    <span>Recherche Avancée</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                            </ul>
+                        </li>
+                    {% endif %}
+
+                    {% if user.role == 'chef_division' %}
+                        <li class="nav-section">
+                            <h6 class="nav-section-title">
+                                <i class="fas fa-user-cog"></i>
+                                Chef Division
+                            </h6>
+                            <ul class="nav flex-column">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'dashboard_chef_division' %}">
+                                        <i class="fas fa-tachometer-alt"></i>
+                                        <span>Dashboard</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link collapsible" data-bs-toggle="collapse" href="#dossiers-chef">
+                                        <i class="fas fa-folder"></i>
+                                        <span>Dossiers</span>
+                                        <i class="fas fa-chevron-down collapse-icon"></i>
+                                    </a>
+                                    <div class="collapse" id="dossiers-chef">
+                                        <ul class="nav flex-column submenu">
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'liste_dossiers_recus_chef_division' %}">
+                                                    <i class="fas fa-inbox"></i>
+                                                    <span>Dossiers Reçus</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'liste_dossiers_retournes_magistrat' %}">
+                                                    <i class="fas fa-undo"></i>
+                                                    <span>Retournés</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'liste_dossiers_classes_chef_division' %}">
+                                                    <i class="fas fa-archive"></i>
+                                                    <span>Classés</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                            </ul>
+                        </li>
+                    {% endif %}
+
+                    {% if user.role == 'greffier' %}
+                        <li class="nav-section">
+                            <h6 class="nav-section-title">
+                                <i class="fas fa-gavel"></i>
+                                Greffier
+                            </h6>
+                            <ul class="nav flex-column">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'dashboard_greffier' %}">
+                                        <i class="fas fa-tachometer-alt"></i>
+                                        <span>Dashboard</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% endif %}
+
+                    {% if user.role == 'inspecteur' %}
+                        <li class="nav-section">
+                            <h6 class="nav-section-title">
+                                <i class="fas fa-search"></i>
+                                Inspecteur
+                            </h6>
+                            <ul class="nav flex-column">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'dashboard_inspecteur' %}">
+                                        <i class="fas fa-tachometer-alt"></i>
+                                        <span>Dashboard</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link collapsible" data-bs-toggle="collapse" href="#casiers-inspecteur">
+                                        <i class="fas fa-file-alt"></i>
+                                        <span>Casiers</span>
+                                        <i class="fas fa-chevron-down collapse-icon"></i>
+                                    </a>
+                                    <div class="collapse" id="casiers-inspecteur">
+                                        <ul class="nav flex-column submenu">
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'consulter_casier' %}">
+                                                    <i class="fas fa-file-alt"></i>
+                                                    <span>Consulter Casiers</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'fardes_condamnees_inspecteur' %}">
+                                                    <i class="fas fa-plus"></i>
+                                                    <span>Créer Casier</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'recherche_casier_idnn_inspecteur' %}">
+                                                    <i class="fas fa-id-card"></i>
+                                                    <span>Recherche IDNN</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'liste_idnn_avec_casier' %}">
+                                                    <i class="fas fa-list"></i>
+                                                    <span>Liste IDNN avec Casier</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                            </ul>
+                        </li>
+                    {% endif %}
+
+                    {% if user.role == 'DGM' %}
+                        <li class="nav-section">
+                            <h6 class="nav-section-title">
+                                <i class="fas fa-building"></i>
+                                DGM
+                            </h6>
+                            <ul class="nav flex-column">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'dashboard_dgm' %}">
+                                        <i class="fas fa-tachometer-alt"></i>
+                                        <span>Dashboard</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link collapsible" data-bs-toggle="collapse" href="#gestion-dgm">
+                                        <i class="fas fa-cogs"></i>
+                                        <span>Gestion</span>
+                                        <i class="fas fa-chevron-down collapse-icon"></i>
+                                    </a>
+                                    <div class="collapse" id="gestion-dgm">
+                                        <ul class="nav flex-column submenu">
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'consulter_casier' %}">
+                                                    <i class="fas fa-file-alt"></i>
+                                                    <span>Consulter Casiers</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'rechercher_personne' %}">
+                                                    <i class="fas fa-user-search"></i>
+                                                    <span>Rechercher Personne</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'statistiques' %}">
+                                                    <i class="fas fa-chart-bar"></i>
+                                                    <span>Statistiques</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                            </ul>
+                        </li>
+                    {% endif %}
+
+                    {% if user.role == 'Chef prison' %}
+                        <li class="nav-section">
+                            <h6 class="nav-section-title">
+                                <i class="fas fa-building-lock"></i>
+                                Chef Prison
+                            </h6>
+                            <ul class="nav flex-column">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'dashboard_chef_prison' %}">
+                                        <i class="fas fa-tachometer-alt"></i>
+                                        <span>Dashboard</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link collapsible" data-bs-toggle="collapse" href="#gestion-prison">
+                                        <i class="fas fa-users"></i>
+                                        <span>Gestion Prison</span>
+                                        <i class="fas fa-chevron-down collapse-icon"></i>
+                                    </a>
+                                    <div class="collapse" id="gestion-prison">
+                                        <ul class="nav flex-column submenu">
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'consulter_detenus' %}">
+                                                    <i class="fas fa-users"></i>
+                                                    <span>Consulter Détenus</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'valider_sorties' %}">
+                                                    <i class="fas fa-door-open"></i>
+                                                    <span>Valider Sorties</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'statistiques_prison' %}">
+                                                    <i class="fas fa-chart-bar"></i>
+                                                    <span>Statistiques</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                            </ul>
+                        </li>
+                    {% endif %}
+
+                    {% if user.role == 'Police' %}
+                        <li class="nav-section">
+                            <h6 class="nav-section-title">
+                                <i class="fas fa-shield-alt"></i>
+                                Police
+                            </h6>
+                            <ul class="nav flex-column">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'dashboard_police' %}">
+                                        <i class="fas fa-tachometer-alt"></i>
+                                        <span>Dashboard</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link collapsible" data-bs-toggle="collapse" href="#dossiers-police">
+                                        <i class="fas fa-folder"></i>
+                                        <span>Dossiers</span>
+                                        <i class="fas fa-chevron-down collapse-icon"></i>
+                                    </a>
+                                    <div class="collapse" id="dossiers-police">
+                                        <ul class="nav flex-column submenu">
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'creer_dossier' %}">
+                                                    <i class="fas fa-plus"></i>
+                                                    <span>Créer Dossier</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'rechercher_dossier' %}">
+                                                    <i class="fas fa-search"></i>
+                                                    <span>Rechercher Dossier</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'statistiques' %}">
+                                                    <i class="fas fa-chart-bar"></i>
+                                                    <span>Statistiques</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link collapsible" data-bs-toggle="collapse" href="#casiers-police">
+                                        <i class="fas fa-file-alt"></i>
+                                        <span>Casiers</span>
+                                        <i class="fas fa-chevron-down collapse-icon"></i>
+                                    </a>
+                                    <div class="collapse" id="casiers-police">
+                                        <ul class="nav flex-column submenu">
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'consulter_casier_police' %}">
+                                                    <i class="fas fa-file-alt"></i>
+                                                    <span>Consulter Casiers</span>
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="{% url 'recherche_casier_idnn_police' %}">
+                                                    <i class="fas fa-id-card"></i>
+                                                    <span>Par IDNN</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </li>
+                            </ul>
+                        </li>
+                    {% endif %}
+                    {% if user.role == 'bcs' %}
+                        <li class="nav-section">
+                            <h6 class="nav-section-title"><i class="fas fa-user"></i> BCS</h6>
+                            <ul class="nav flex-column">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'dashboard_bcs' %}">
+                                        <i class="fas fa-tachometer-alt"></i>
+                                        <span>Dashboard</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% endif %}
+                    {% if user.role == 'csc' %}
+                        <li class="nav-section">
+                            <h6 class="nav-section-title"><i class="fas fa-user"></i> CSC</h6>
+                            <ul class="nav flex-column">
+                                <li class="nav-item">
+                                    <a class="nav-link" href="{% url 'dashboard_csc' %}">
+                                        <i class="fas fa-tachometer-alt"></i>
+                                        <span>Dashboard</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="main-content{% if not user.is_authenticated %} no-sidebar{% endif %}">
+      
+          
+            {% block content %}
+            <div class="container-fluid">
+                {% block main_content %}{% endblock %}
+            </div>
+            {% endblock %}
+        </div>
+    </main>
+
+    <!-- Overlay for mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <script>
+        // Modern JUSTICIA - SIJI JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize components
+            initSidebar();
+            initNotifications();
+            initCollapsibleMenus();
+            initAnimations();
+        });
+
+        // Sidebar functionality
+        function initSidebar() {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+            if (!sidebarToggle || !sidebar) return;
+
+            // Toggle sidebar
+            sidebarToggle.addEventListener('click', function(e) {
+                e.preventDefault();
+                toggleSidebar();
+            });
+
+            // Close sidebar when clicking overlay
+            if (sidebarOverlay) {
+                sidebarOverlay.addEventListener('click', function() {
+                    closeSidebar();
+                });
+            }
+
+            // Close sidebar on escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && sidebar.classList.contains('show')) {
+                    closeSidebar();
+                }
+            });
+
+            // Handle window resize
+            window.addEventListener('resize', function() {
+                if (window.innerWidth > 1024) {
+                    closeSidebar();
+                }
+            });
+
+            function toggleSidebar() {
+                sidebar.classList.toggle('show');
+                if (sidebarOverlay) {
+                    sidebarOverlay.classList.toggle('show');
+                }
+                document.body.classList.toggle('sidebar-open');
+            }
+
+            function closeSidebar() {
+                sidebar.classList.remove('show');
+                if (sidebarOverlay) {
+                    sidebarOverlay.classList.remove('show');
+                }
+                document.body.classList.remove('sidebar-open');
+            }
+
+            // Set active nav item based on current URL
+            setActiveNavItem();
+        }
+
+        // Set active navigation item
+        function setActiveNavItem() {
+            const currentPath = window.location.pathname;
+            const navLinks = document.querySelectorAll('.sidebar-nav .nav-link');
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                    
+                    // Expand parent collapse if needed
+                    const collapse = link.closest('.collapse');
+                    if (collapse) {
+                        collapse.classList.add('show');
+                        const trigger = document.querySelector(`[href="#${collapse.id}"]`);
+                        if (trigger) {
+                            trigger.setAttribute('aria-expanded', 'true');
+                        }
+                    }
+                }
+            });
+        }
+
+        // Collapsible menu functionality
+        function initCollapsibleMenus() {
+            const collapsibleLinks = document.querySelectorAll('.nav-link.collapsible');
+            
+            collapsibleLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href').substring(1);
+                    const target = document.getElementById(targetId);
+                    
+                    if (target) {
+                        const isExpanded = this.getAttribute('aria-expanded') === 'true';
+                        
+                        // Close other open menus in the same section
+                        const section = this.closest('.nav-section');
+                        if (section) {
+                            const otherCollapsibles = section.querySelectorAll('.nav-link.collapsible');
+                            otherCollapsibles.forEach(otherLink => {
+                                if (otherLink !== this) {
+                                    const otherId = otherLink.getAttribute('href').substring(1);
+                                    const otherTarget = document.getElementById(otherId);
+                                    if (otherTarget) {
+                                        otherTarget.classList.remove('show');
+                                        otherLink.setAttribute('aria-expanded', 'false');
+                                    }
+                                }
+                            });
+                        }
+                        
+                        // Toggle current menu
+                        if (isExpanded) {
+                            target.classList.remove('show');
+                            this.setAttribute('aria-expanded', 'false');
+                        } else {
+                            target.classList.add('show');
+                            this.setAttribute('aria-expanded', 'true');
+                        }
+                    }
+                });
+            });
+        }
+
+        // Notification functionality
+        function initNotifications() {
+            const notificationItems = document.querySelectorAll('.notification-item[data-idnotification]');
+            
+            notificationItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    if (this.classList.contains('unread')) {
+                        markNotificationAsRead(this);
+                    }
+                });
+            });
+        }
+
+        // Mark notification as read
+        function markNotificationAsRead(notificationElement) {
+            const notifId = notificationElement.dataset.idnotification;
+            
+            fetch(`/marquer-notification-lue/${notifId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRFToken(),
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    notificationElement.classList.remove('unread');
+                    updateNotificationBadge();
+                    showToast('Notification marquée comme lue', 'success');
+                }
+            })
+            .catch(error => {
+                console.error('Error marking notification as read:', error);
+                showToast('Erreur lors de la mise à jour de la notification', 'error');
+            });
+        }
+
+        // Update notification badge count
+        function updateNotificationBadge() {
+            const badge = document.querySelector('.notification-badge');
+            const unreadCount = document.querySelectorAll('.notification-item.unread').length;
+            
+            if (badge) {
+                if (unreadCount > 0) {
+                    badge.textContent = unreadCount;
+                } else {
+                    badge.style.animation = 'fadeOut 0.3s ease-in-out';
+                    setTimeout(() => badge.remove(), 300);
+                }
+            }
+        }
+
+        // Initialize animations
+        function initAnimations() {
+            // Animate sidebar items
+            const sidebarItems = document.querySelectorAll('.sidebar-nav .nav-item');
+            sidebarItems.forEach((item, index) => {
+                item.style.animationDelay = `${index * 0.05}s`;
+                item.classList.add('slide-in-left');
+            });
+        }
+
+        // Utility functions
+        function getCSRFToken() {
+            const csrfInput = document.querySelector('[name=csrfmiddlewaretoken]');
+            if (csrfInput) {
+                return csrfInput.value;
+            }
+            
+            const csrfCookie = document.cookie
+                .split('; ')
+                .find(row => row.startsWith('csrftoken='));
+            
+            return csrfCookie ? csrfCookie.split('=')[1] : '{{ csrf_token }}';
+        }
+
+        // Toast notification system
+        function showToast(message, type = 'info', duration = 3000) {
+            const toastContainer = getOrCreateToastContainer();
+            
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type} fade-in`;
+            toast.innerHTML = `
+                <div class="toast-content">
+                    <i class="fas fa-${getToastIcon(type)} toast-icon"></i>
+                    <span class="toast-message">${message}</span>
+                    <button class="toast-close" onclick="this.parentElement.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            toastContainer.appendChild(toast);
+            
+            // Auto remove after duration
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.style.animation = 'fadeOut 0.3s ease-in-out';
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, duration);
+        }
+
+        function getOrCreateToastContainer() {
+            let container = document.querySelector('.toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.className = 'toast-container';
+                document.body.appendChild(container);
+            }
+            return container;
+        }
+
+        function getToastIcon(type) {
+            const icons = {
+                success: 'check-circle',
+                error: 'exclamation-circle',
+                warning: 'exclamation-triangle',
+                info: 'info-circle'
+            };
+            return icons[type] || icons.info;
+        }
+
+        // jQuery compatibility for existing code
+        $(document).ready(function() {
+            // Toggle sidebar on mobile (jQuery version for compatibility)
+            $('#sidebarToggle').click(function() {
+                $('#sidebar').toggleClass('show');
+                $('#sidebarOverlay').toggleClass('show');
+            });
+            
+            // Close sidebar when clicking outside on mobile
+            $(document).click(function(e) {
+                if ($(window).width() <= 1024) {
+                    if (!$(e.target).closest('#sidebar, #sidebarToggle').length) {
+                        $('#sidebar').removeClass('show');
+                        $('#sidebarOverlay').removeClass('show');
+                    }
+                }
+            });
+            
+            // Handle notification clicks
+            $(document).on('click', '.notification-item[data-idnotification]', function(e) {
+                var notifId = $(this).data('idnotification');
+                var notifElem = $(this);
+                
+                if (notifElem.hasClass('unread')) {
+                    $.ajax({
+                        url: '/marquer-notification-lue/' + notifId + '/',
+                        type: 'POST',
+                        headers: { 'X-CSRFToken': getCSRFToken() },
+                        success: function(response) {
+                            notifElem.removeClass('unread');
+                            // Update badge
+                            var badge = $('.notification-badge');
+                            var count = parseInt(badge.text()) || 0;
+                            if (count > 1) {
+                                badge.text(count - 1);
+                            } else {
+                                badge.fadeOut(300, function() {
+                                    $(this).remove();
+                                });
+                            }
+                        },
+                        error: function() {
+                            showToast('Erreur lors de la mise à jour de la notification', 'error');
+                        }
+                    });
+                }
+            });
+        });
+
+        // Export functions for global use
+        window.JusticiaApp = {
+            showToast,
+            markNotificationAsRead,
+            updateNotificationBadge
+        };
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

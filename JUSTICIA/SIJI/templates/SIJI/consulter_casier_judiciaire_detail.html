@@ -1,0 +1,105 @@
+{% extends 'SIJI/base.html' %}
+{% load static %}
+
+{% block title %}Détail Casier Judiciaire{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="text-center">Détail du Casier Judiciaire  mervi</h3>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5>Informations Personne</h5>
+                            <p><strong>Nom:</strong> {{ casier.personne.get_full_name }}</p>
+                            <p><strong>Date de naissance:</strong> {{ casier.personne.datenaissance|date:"d/m/Y" }}</p>
+                            <p><strong>Lieu de naissance:</strong> {{ casier.personne.lieunaissance }}</p>
+                            <p><strong>Genre:</strong> {{ casier.personne.get_genre_display }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Informations Casier</h5>
+                            <p><strong>ID Casier:</strong> {{ casier.idCasier }}</p>
+                            <p><strong>Date Création:</strong> {{ casier.date_creation|date:"d/m/Y" }}</p>
+                            <p><strong>Dernière Mise à Jour:</strong> {{ casier.derniere_mise_a_jour|date:"d/m/Y" }}</p>
+                            <p><strong>Inspecteur Responsable:</strong> {{ casier.inspecteur_responsable.get_full_name }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5>Historique du Casier</h5>
+                        <p>{{ casier.historique|linebreaks }}</p>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5>Informations du ou des Dossiers liés à la Farde</h5>
+                        {% if casier.farde.dossiers.all %}
+                            <ul class="list-group">
+                                {% for dossier in casier.farde.dossiers.all %}
+                                    <li class="list-group-item">
+                                        <strong>Numéro Dossier :</strong> {{ dossier.numerodossier }}<br>
+                                        <strong>Titre :</strong> {{ dossier.previsions|default:"-" }}<br>
+                                        <strong>Description :</strong> {{ dossier.description|truncatechars:100|default:"-" }}<br>
+                                        <strong>Date de création :</strong> {{ dossier.datecreation|date:"d/m/Y" }}<br>
+                                        <strong>Statut :</strong> {{ dossier.get_statut_display|default:dossier.statut }}<br>
+                                        <strong>Plaignant :</strong> {{ dossier.plaignant|default:"-" }}<br>
+                                        <strong>Témoins :</strong> {{ dossier.temoins|default:"-" }}<br>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <div class="alert alert-info">Aucun dossier lié à cette farde.</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h5>Pièces jointes de la Farde associée</h5>
+                        {% if casier.farde.preuves.all %}
+                            <ul class="list-group">
+                                {% for piece in casier.farde.preuves.all %}
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>
+                                            <i class="fas fa-paperclip text-secondary"></i>
+                                            <a href="{{ piece.fichier.url }}" target="_blank">{{ piece.description|default:piece.fichier.name }}</a>
+                                            <small class="text-muted">(Ajoutée le {{ piece.date_ajout|date:"d/m/Y H:i" }})</small>
+                                        </span>
+                                    </li>
+                                {% empty %}
+                                    <li class="list-group-item text-muted">Aucune pièce jointe trouvée pour cette farde.</li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <div class="alert alert-info">Aucune pièce jointe trouvée pour cette farde.</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mt-4">
+                        {% if not user.role == 'opj' %}
+                        <a href="{% url 'mettre_a_jour_casier_judiciaire' casier.idCasier %}" class="btn btn-primary">
+                            <i class="fas fa-edit"></i> Mettre à jour
+                        </a>
+                        <a href="{% url 'delivrer_extrait_casier' casier.idCasier %}" class="btn btn-success">
+                            <i class="fas fa-file-pdf"></i> Générer Extrait
+                        </a>
+                        {% endif %}
+                        <a href="{% url 'consulter_casier' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Retour à la liste
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

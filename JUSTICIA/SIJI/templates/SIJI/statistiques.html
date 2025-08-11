@@ -1,0 +1,117 @@
+{% extends 'SIJI/base.html' %}
+{% load static %}
+
+{% block title %}Statistiques{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-12">
+            <h2 class="mb-4">Statistiques</h2>
+            
+            <!-- Statistiques générales -->
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <div class="card text-white bg-primary">
+                        <div class="card-body">
+                            <h5 class="card-title">Casiers Judiciaires</h5>
+                            <p class="card-text display-4">{{ stats.total_casiers }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-white bg-success">
+                        <div class="card-body">
+                            <h5 class="card-title">Casiers Consultés</h5>
+                            <p class="card-text display-4">{{ stats.casiers_consultes }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-white bg-info">
+                        <div class="card-body">
+                            <h5 class="card-title">Extrait Générés</h5>
+                            <p class="card-text display-4">{{ stats.extrait_generes }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graphiques -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title">Évolution des Casiers</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="evolutionCasiers" style="height: 300px;"></canvas>
+                </div>
+            </div>
+
+            <!-- Répartition par type -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Répartition des Casiers</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="repartitionCasiers" style="height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts pour les graphiques -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Graphique d'évolution
+    var ctx1 = document.getElementById('evolutionCasiers').getContext('2d');
+    var evolutionChart = new Chart(ctx1, {
+        type: 'line',
+        data: {
+            labels: {{ stats.mois_labels|safe }},
+            datasets: [{
+                label: 'Nombre de Casiers',
+                data: {{ stats.mois_data|safe }},
+                borderColor: 'rgb(75, 192, 192)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Graphique de répartition
+    var ctx2 = document.getElementById('repartitionCasiers').getContext('2d');
+    var repartitionChart = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+            labels: {{ stats.type_labels|safe }},
+            datasets: [{
+                data: {{ stats.type_data|safe }},
+                backgroundColor: [
+                    'rgb(255, 99, 132)',
+                    'rgb(54, 162, 235)',
+                    'rgb(255, 205, 86)',
+                    'rgb(75, 192, 192)'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,235 @@
+{% extends 'SIJI/base.html' %}
+{% load static %}
+
+{% block title %}Statistiques des Condamnés - BCS{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Statistiques des Condamnés</h2>
+    
+    <!-- Filtrage des données -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Filtrer les statistiques</h4>
+        </div>
+        <div class="card-body">
+            <form method="GET" action="{% url 'bcs_statistiques' %}">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <label for="date_debut" class="form-label">Date de début</label>
+                        <input type="date" name="date_debut" class="form-control" value="{{ request.GET.date_debut }}">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="date_fin" class="form-label">Date de fin</label>
+                        <input type="date" name="date_fin" class="form-control" value="{{ request.GET.date_fin }}">
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="type_peine" class="form-label">Type de peine</label>
+                        <select name="type_peine" class="form-select">
+                            <option value="">Tous les types</option>
+                            {% for type in types_peine %}
+                            <option value="{{ type }}" {% if request.GET.type_peine == type %}selected{% endif %}>{{ type }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label for="juridiction" class="form-label">Juridiction</label>
+                        <select name="juridiction" class="form-select">
+                            <option value="">Toutes les juridictions</option>
+                            {% for juridiction in juridictions %}
+                            <option value="{{ juridiction.id }}" {% if request.GET.juridiction == juridiction.id|stringformat:"s" %}selected{% endif %}>{{ juridiction.nom }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Appliquer les filtres</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Statistiques principales -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Total Condamnés</h5>
+                    <p class="card-text display-4">{{ stats.total_condamnes }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">En Détention</h5>
+                    <p class="card-text display-4">{{ stats.en_detention }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">En Permission</h5>
+                    <p class="card-text display-4">{{ stats.en_permission }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-danger">
+                <div class="card-body">
+                    <h5 class="card-title">Evasions</h5>
+                    <p class="card-text display-4">{{ stats.evasions }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphiques -->
+    <div class="row">
+        <!-- Répartition par type de peine -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Répartition par type de peine</h4>
+                </div>
+                <div class="card-body">
+                    <canvas id="peineChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Répartition par juridiction -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Répartition par juridiction</h4>
+                </div>
+                <div class="card-body">
+                    <canvas id="juridictionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau détaillé -->
+    <div class="card">
+        <div class="card-header">
+            <h4>Détail des condamnés</h4>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Type de peine</th>
+                            <th>Durée</th>
+                            <th>Juridiction</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for condamne in condamnes %}
+                        <tr>
+                            <td>{{ condamne.nom }} {{ condamne.prenom }}</td>
+                            <td>{{ condamne.type_peine }}</td>
+                            <td>{{ condamne.duree }} mois</td>
+                            <td>{{ condamne.juridiction.nom }}</td>
+                            <td>
+                                {% if condamne.statut == 'detention' %}
+                                <span class="badge bg-success">En détention</span>
+                                {% elif condamne.statut == 'permission' %}
+                                <span class="badge bg-warning">En permission</span>
+                                {% elif condamne.statut == 'evasion' %}
+                                <span class="badge bg-danger">Évasion</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Configuration des graphiques
+    const peineCtx = document.getElementById('peineChart').getContext('2d');
+    const juridictionCtx = document.getElementById('juridictionChart').getContext('2d');
+
+    // Données pour les graphiques
+    const peineData = {
+        labels: {{ peine_labels|safe }},
+        datasets: [{
+            label: 'Nombre de condamnés',
+            data: {{ peine_counts|safe }},
+            backgroundColor: [
+                'rgba(54, 162, 235, 0.2)',
+                'rgba(255, 99, 132, 0.2)',
+                'rgba(255, 206, 86, 0.2)',
+                'rgba(75, 192, 192, 0.2)',
+                'rgba(153, 102, 255, 0.2)'
+            ],
+            borderColor: [
+                'rgba(54, 162, 235, 1)',
+                'rgba(255, 99, 132, 1)',
+                'rgba(255, 206, 86, 1)',
+                'rgba(75, 192, 192, 1)',
+                'rgba(153, 102, 255, 1)'
+            ],
+            borderWidth: 1
+        }]
+    };
+
+    const juridictionData = {
+        labels: {{ juridiction_labels|safe }},
+        datasets: [{
+            label: 'Nombre de condamnés',
+            data: {{ juridiction_counts|safe }},
+            backgroundColor: [
+                'rgba(54, 162, 235, 0.2)',
+                'rgba(255, 99, 132, 0.2)',
+                'rgba(255, 206, 86, 0.2)',
+                'rgba(75, 192, 192, 0.2)',
+                'rgba(153, 102, 255, 0.2)'
+            ],
+            borderColor: [
+                'rgba(54, 162, 235, 1)',
+                'rgba(255, 99, 132, 1)',
+                'rgba(255, 206, 86, 1)',
+                'rgba(75, 192, 192, 1)',
+                'rgba(153, 102, 255, 1)'
+            ],
+            borderWidth: 1
+        }]
+    };
+
+    // Création des graphiques
+    const peineChart = new Chart(peineCtx, {
+        type: 'bar',
+        data: peineData,
+        options: {
+            responsive: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    const juridictionChart = new Chart(juridictionCtx, {
+        type: 'pie',
+        data: juridictionData,
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

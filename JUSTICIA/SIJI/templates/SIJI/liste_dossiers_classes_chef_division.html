@@ -1,0 +1,761 @@
+{% extends 'SIJI/base.html' %}
+
+{% block content %}
+<div class="container-fluid px-4 py-5">
+    <div class="row">
+        <div class="col-12">
+            <!-- En-tête avec titre et statistiques -->
+            <div class="page-header mb-5">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="header-icon bg-gradient-secondary me-3">
+                                <i class="fas fa-archive fa-2x text-white"></i>
+                            </div>
+                            <div>
+                                <h1 class="mb-0 fw-bold text-dark">Dossiers Classés Sans Suite</h1>
+                                <p class="text-muted mb-0">Décisions de classement sans suite</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <div class="stats-card">
+                            <div class="d-flex justify-content-around">
+                                <div class="stat-item">
+                                    <div class="stat-number">{{ dossiers_classes|length }}</div>
+                                    <div class="stat-label">Total</div>
+                                </div>
+                                <div class="stat-divider"></div>
+                                <div class="stat-item">
+                                    <div class="stat-number text-success">{{ dossiers_ce_mois|length|default:0 }}</div>
+                                    <div class="stat-label">Ce mois</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if dossiers_classes %}
+                <!-- Filtres et actions rapides -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body p-4">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-lg-6">
+                                <div class="d-flex gap-2 flex-wrap">
+                                    <button class="btn btn-outline-secondary btn-sm filter-btn active" data-filter="all">
+                                        <i class="fas fa-list me-1"></i>Tous
+                                    </button>
+                                    <button class="btn btn-outline-primary btn-sm filter-btn" data-filter="recent">
+                                        <i class="fas fa-calendar-alt me-1"></i>Récent
+                                    </button>
+                                    <button class="btn btn-outline-info btn-sm filter-btn" data-filter="ancien">
+                                        <i class="fas fa-history me-1"></i>Ancien
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="d-flex gap-2 justify-content-lg-end">
+                                    <div class="search-box">
+                                        <i class="fas fa-search search-icon"></i>
+                                        <input type="text" class="form-control" id="searchInput" placeholder="Rechercher un dossier...">
+                                    </div>
+                                    <button class="btn btn-primary" data-bs-toggle="tooltip" title="Actualiser">
+                                        <i class="fas fa-sync-alt"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Liste des dossiers -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-0 py-3">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <h5 class="mb-0 fw-bold text-dark">
+                                <i class="fas fa-gavel me-2 text-secondary"></i>
+                                Dossiers Classés Sans Suite
+                            </h5>
+                            <div class="view-toggle">
+                                <button class="btn btn-sm btn-outline-secondary active" id="tableView">
+                                    <i class="fas fa-table"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-secondary" id="cardView">
+                                    <i class="fas fa-th-large"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <!-- Vue tableau -->
+                        <div id="tableViewContent" class="table-responsive">
+                            <table class="table table-hover mb-0 dossiers-table">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="border-0 py-3">
+                                            <i class="fas fa-hashtag me-2 text-muted"></i>N° Dossier
+                                        </th>
+                                        <th class="border-0 py-3">
+                                            <i class="fas fa-user me-2 text-muted"></i>Prévenu
+                                        </th>
+                                        <th class="border-0 py-3">
+                                            <i class="fas fa-calendar-alt me-2 text-muted"></i>Date Classement
+                                        </th>
+                                        <th class="border-0 py-3">
+                                            <i class="fas fa-info-circle me-2 text-muted"></i>Statut
+                                        </th>
+                                        <th class="border-0 py-3">
+                                            <i class="fas fa-cogs me-2 text-muted"></i>Actions
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for dossier in dossiers_classes %}
+                                    <tr class="dossier-row border-bottom" data-date="{{ dossier.date_decision_procureur|date:'Ymd' }}">
+                                        <td class="py-3">
+                                            <div class="d-flex align-items-center">
+                                                <div class="dossier-icon me-2" style="background: rgba(108, 117, 125, 0.1);">
+                                                    <i class="fas fa-file-alt text-secondary"></i>
+                                                </div>
+                                                <span class="fw-semibold">{{ dossier.numerodossier }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="py-3">
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-sm me-2">
+                                                    <i class="fas fa-user-circle text-muted"></i>
+                                                </div>
+                                                <span>{{ dossier.prevenu }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="py-3">
+                                            <span class="text-muted">{{ dossier.date_decision_procureur|date:"d/m/Y" }}</span>
+                                        </td>
+                                        <td class="py-3">
+                                            <span class="badge bg-secondary rounded-pill">
+                                                <i class="fas fa-archive me-1"></i>{{ dossier.get_statut_display }}
+                                            </span>
+                                        </td>
+                                        <td class="py-3">
+                                            <div class="btn-group" role="group">
+                                                <a href="{% url 'detail_dossier_procureur' dossier.numerodossier %}" 
+                                                   class="btn btn-outline-primary btn-sm rounded-pill me-1"
+                                                   data-bs-toggle="tooltip" title="Consulter le dossier">
+                                                    <i class="fas fa-eye me-1"></i>Consulter
+                                                </a>
+                                                
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Vue cartes (masquée par défaut) -->
+                        <div id="cardViewContent" class="row g-4 p-4" style="display: none;">
+                            {% for dossier in dossiers_classes %}
+                            <div class="col-lg-4 col-md-6 dossier-card" data-date="{{ dossier.date_decision_procureur|date:'Ymd' }}">
+                                <div class="card border-0 shadow-sm h-100 dossier-card-hover">
+                                    <div class="card-body p-4">
+                                        <div class="d-flex align-items-start justify-content-between mb-3">
+                                            <div class="dossier-number">
+                                                <i class="fas fa-file-alt text-secondary me-2"></i>
+                                                <span class="fw-bold">{{ dossier.numerodossier }}</span>
+                                            </div>
+                                            <span class="badge bg-secondary rounded-pill">
+                                                <i class="fas fa-archive me-1"></i>Classé
+                                            </span>
+                                        </div>
+                                        
+                                        <div class="mb-3">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <i class="fas fa-user text-muted me-2"></i>
+                                                <span class="text-dark">{{ dossier.prevenu }}</span>
+                                            </div>
+                                            <div class="d-flex align-items-center mb-2">
+                                                <i class="fas fa-calendar-alt text-muted me-2"></i>
+                                                <span class="text-muted">{{ dossier.date_decision_procureur|date:"d/m/Y" }}</span>
+                                            </div>
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-info-circle text-muted me-2"></i>
+                                                <span class="text-muted">{{ dossier.get_statut_display }}</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="d-flex gap-2 flex-wrap">
+                                            <a href="{% url 'detail_dossier_procureur' dossier.numerodossier %}" 
+                                               class="btn btn-outline-primary btn-sm rounded-pill flex-fill">
+                                                <i class="fas fa-eye me-1"></i>Consulter
+                                            </a>
+                                            
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions rapides en bas -->
+                <div class="row g-4 mt-4">
+                    <div class="col-lg-6">
+                        <a href="{% url 'dashboard_procureur' %}" class="quick-action-btn text-decoration-none">
+                            <div class="quick-action-icon bg-gradient-primary">
+                                <i class="fas fa-tachometer-alt fa-lg text-white"></i>
+                            </div>
+                            <div class="quick-action-text">
+                                <strong>Tableau de Bord</strong>
+                                <small class="d-block opacity-75">Retour au tableau principal</small>
+                            </div>
+                            <div class="quick-action-arrow">→</div>
+                        </a>
+                    </div>
+                    
+                    <div class="col-lg-6">
+                        <a href="" class="quick-action-btn quick-action-info text-decoration-none">
+                            <div class="quick-action-icon bg-gradient-info">
+                                <i class="fas fa-clock fa-lg text-white"></i>
+                            </div>
+                            <div class="quick-action-text">
+                                <strong>Dossiers en Attente</strong>
+                                <small class="d-block opacity-75">Dossiers nécessitant décision</small>
+                            </div>
+                            <div class="quick-action-arrow">→</div>
+                        </a>
+                    </div>
+                </div>
+
+            {% else %}
+                <!-- État vide -->
+                <div class="empty-state text-center py-5">
+                    <div class="empty-icon mb-4">
+                        <i class="fas fa-archive fa-5x text-muted opacity-50"></i>
+                    </div>
+                    <h3 class="text-muted mb-3">Aucun dossier classé</h3>
+                    <p class="text-muted mb-4">Aucun dossier n'a été classé sans suite pour le moment.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+
+<style>
+/* Styles spécifiques aux archives */
+.header-icon.bg-gradient-secondary {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%) !important;
+}
+
+.dossier-icon[style*="background"] {
+    background: rgba(108, 117, 125, 0.1) !important;
+}
+
+.badge.bg-secondary {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%) !important;
+}
+
+/* Adaptation des couleurs pour les archives */
+.quick-action-btn.bg-gradient-secondary {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%) !important;
+    box-shadow: 0 5px 20px rgba(108, 117, 125, 0.3) !important;
+}
+
+/* Autres styles restent inchangés */
+.page-header {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.stats-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #333;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-divider {
+    width: 1px;
+    height: 40px;
+    background: #e9ecef;
+}
+
+.filter-btn {
+    border-radius: 25px;
+    padding: 0.5rem 1rem;
+    transition: all 0.3s ease;
+}
+
+.filter-btn.active {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    border-color: transparent;
+    color: white;
+}
+
+.filter-btn:hover {
+    transform: translateY(-2px);
+}
+
+.search-box {
+    position: relative;
+    flex: 1;
+    max-width: 300px;
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #666;
+    z-index: 2;
+}
+
+.search-box input {
+    padding-left: 40px;
+    border-radius: 25px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.search-box input:focus {
+    border-color: #6c757d;
+    box-shadow: 0 0 0 0.2rem rgba(108, 117, 125, 0.25);
+}
+
+.view-toggle .btn {
+    border-radius: 8px;
+    margin-left: 2px;
+}
+
+.view-toggle .btn.active {
+    background: #6c757d;
+    border-color: #6c757d;
+    color: white;
+}
+
+.dossiers-table {
+    font-size: 0.95rem;
+}
+
+.dossier-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.avatar-sm {
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(108, 117, 125, 0.05);
+    transform: translateX(5px);
+    transition: all 0.3s ease;
+}
+
+.border-bottom {
+    border-bottom: 1px solid #e9ecef !important;
+}
+
+.dossier-card-hover {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.dossier-card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1) !important;
+}
+
+.dossier-number {
+    font-size: 1.1rem;
+}
+
+.quick-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    border-radius: 15px;
+    text-decoration: none;
+    color: white;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+}
+
+.quick-action-btn.quick-action-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+    box-shadow: 0 5px 20px rgba(255, 193, 7, 0.3);
+}
+
+.quick-action-btn.quick-action-info {
+    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+    box-shadow: 0 5px 20px rgba(23, 162, 184, 0.3);
+}
+
+.quick-action-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.2) !important;
+    backdrop-filter: blur(10px);
+}
+
+.quick-action-text {
+    flex: 1;
+}
+
+.quick-action-arrow {
+    font-size: 20px;
+    font-weight: bold;
+    transition: transform 0.3s ease;
+}
+
+.quick-action-btn:hover {
+    transform: translateY(-3px);
+    text-decoration: none;
+    color: white;
+}
+
+.quick-action-btn:hover .quick-action-arrow {
+    transform: translateX(5px);
+}
+
+.empty-state {
+    padding: 4rem 2rem;
+}
+
+.empty-icon {
+    opacity: 0.3;
+}
+
+.badge {
+    font-size: 0.75rem;
+    padding: 0.5rem 0.75rem;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card, .dossier-row {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        padding: 1.5rem;
+        text-align: center;
+    }
+    
+    .header-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 1rem;
+    }
+    
+    .stats-card {
+        margin-top: 1rem;
+    }
+    
+    .filter-btn {
+        font-size: 0.875rem;
+        padding: 0.4rem 0.8rem;
+    }
+    
+    .search-box {
+        max-width: 100%;
+        margin-top: 1rem;
+    }
+    
+    .quick-action-btn {
+        padding: 15px;
+        gap: 12px;
+    }
+    
+    .quick-action-icon {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+    
+    .btn-group .btn {
+        font-size: 0.8rem;
+        padding: 0.25rem 0.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .container-fluid {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    
+    .page-header h1 {
+        font-size: 1.5rem;
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+    }
+    
+    .empty-state {
+        padding: 2rem 1rem;
+    }
+    
+    .empty-icon i {
+        font-size: 3rem !important;
+    }
+}
+
+.quick-action-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.quick-action-btn:hover::before {
+    left: 100%;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialisation des tooltips
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+
+    // Filtrage des dossiers par date
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const dossierRows = document.querySelectorAll('.dossier-row');
+    const dossierCards = document.querySelectorAll('.dossier-card');
+
+    // Date actuelle pour le filtre "récent"
+    const currentDate = new Date();
+    const currentMonth = currentDate.getMonth() + 1;
+    const currentYear = currentDate.getFullYear();
+
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // Mise à jour des boutons actifs
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+
+            const filter = this.dataset.filter;
+            
+            // Filtrage des dossiers
+            dossierRows.forEach(row => {
+                const dossierDate = row.dataset.date;
+                if (!dossierDate) {
+                    row.style.display = 'none';
+                    return;
+                }
+                const dateObj = new Date(
+                    parseInt(dossierDate.substring(0, 4)), 
+                    parseInt(dossierDate.substring(4, 6)) - 1, 
+                    parseInt(dossierDate.substring(6, 8))
+                );
+                
+                if (filter === 'all') {
+                    row.style.display = '';
+                } else if (filter === 'recent') {
+                    // Dossiers des 6 derniers mois
+                    const sixMonthsAgo = new Date();
+                    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+                    row.style.display = dateObj >= sixMonthsAgo ? '' : 'none';
+                } else if (filter === 'ancien') {
+                    // Dossiers de plus de 6 mois
+                    const sixMonthsAgo = new Date();
+                    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+                    row.style.display = dateObj < sixMonthsAgo ? '' : 'none';
+                }
+            });
+
+            // Même logique pour les cartes
+            dossierCards.forEach(card => {
+                const dossierDate = card.dataset.date;
+                if (!dossierDate) {
+                    card.style.display = 'none';
+                    return;
+                }
+                const dateObj = new Date(
+                    parseInt(dossierDate.substring(0, 4)), 
+                    parseInt(dossierDate.substring(4, 6)) - 1, 
+                    parseInt(dossierDate.substring(6, 8))
+                );
+                
+                if (filter === 'all') {
+                    card.style.display = '';
+                } else if (filter === 'recent') {
+                    const sixMonthsAgo = new Date();
+                    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+                    card.style.display = dateObj >= sixMonthsAgo ? '' : 'none';
+                } else if (filter === 'ancien') {
+                    const sixMonthsAgo = new Date();
+                    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+                    card.style.display = dateObj < sixMonthsAgo ? '' : 'none';
+                }
+            });
+        });
+    });
+
+    // Recherche en temps réel
+    const searchInput = document.getElementById('searchInput');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            
+            dossierRows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            dossierCards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    }
+
+    // Toggle entre vue tableau et vue cartes
+    const tableViewBtn = document.getElementById('tableView');
+    const cardViewBtn = document.getElementById('cardView');
+    const tableViewContent = document.getElementById('tableViewContent');
+    const cardViewContent = document.getElementById('cardViewContent');
+
+    if (tableViewBtn && cardViewBtn) {
+        tableViewBtn.addEventListener('click', function() {
+            tableViewBtn.classList.add('active');
+            cardViewBtn.classList.remove('active');
+            tableViewContent.style.display = 'block';
+            cardViewContent.style.display = 'none';
+        });
+
+        cardViewBtn.addEventListener('click', function() {
+            cardViewBtn.classList.add('active');
+            tableViewBtn.classList.remove('active');
+            tableViewContent.style.display = 'none';
+            cardViewContent.style.display = 'block';
+        });
+    }
+
+    // Animation d'apparition progressive
+    const animatedElements = document.querySelectorAll('.card, .dossier-row, .dossier-card');
+    animatedElements.forEach((element, index) => {
+        element.style.animationDelay = `${index * 0.1}s`;
+    });
+
+    // Effet de survol amélioré pour les cartes
+    const actionCards = document.querySelectorAll('.dossier-card-hover');
+    actionCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px) scale(1.02)';
+            this.style.boxShadow = '0 20px 40px rgba(0, 0, 0, 0.15)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+            this.style.boxShadow = '';
+        });
+    });
+
+    // Effet de pulsation sur les actions rapides
+    const quickActionBtns = document.querySelectorAll('.quick-action-btn');
+    quickActionBtns.forEach(btn => {
+        btn.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-3px) scale(1.02)';
+        });
+        
+        btn.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+
+    // Actualisation de la page
+    const refreshBtn = document.querySelector('[title="Actualiser"]');
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', function() {
+            this.innerHTML = '<i class="fas fa-sync-alt fa-spin"></i>';
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        });
+    }
+
+    // Smooth scroll pour les ancres
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,313 @@
+{% extends 'SIJI/base.html' %}
+
+{% block title %}Modifier le dossier{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Modifier le dossier {{ dossier.numerodossier }}</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Informations du dossier -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">Informations du dossier</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label class="form-label" for="{{ form.numerodossier.id_for_label }}">Numéro du dossier</label>
+                                            <div class="input-group">
+                                                <input type="text" class="form-control" name="{{ form.numerodossier.name }}" value="{{ form.numerodossier.value }}">
+                                            </div>
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label class="form-label" for="{{ form.previsions.id_for_label }}">Prévisions</label>
+                                            <div class="input-group">
+                                                <input type="text" class="form-control" name="{{ form.previsions.name }}" value="{{ form.previsions.value }}">
+                                            </div>
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label class="form-label" for="{{ form.description.id_for_label }}">Description</label>
+                                            <div class="input-group">
+                                                <textarea class="form-control" name="{{ form.description.name }}">{{ form.description.value }}</textarea>
+                                            </div>
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label class="form-label" for="{{ form.plaignant.id_for_label }}">Plaignant</label>
+                                            <div class="input-group">
+                                                <input type="text" class="form-control" name="{{ form.plaignant.name }}" value="{{ form.plaignant.value }}">
+                                            </div>
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label class="form-label" for="{{ form.temoins.id_for_label }}">Témoins</label>
+                                            <div class="input-group">
+                                                <input type="text" class="form-control" name="{{ form.temoins.name }}" value="{{ form.temoins.value }}">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label for="{{ form.centre_police.id_for_label }}">Centre de police</label>
+                                            <div class="input-group">
+                                                {{ form.centre_police }}
+                                            </div>
+                                            {{ form.centre_police }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label class="form-label" for="{{ form.date_arrestation.id_for_label }}">Date d'arrestation</label>
+                                            <div class="input-group">
+                                                <input type="date" class="form-control" name="{{ form.date_arrestation.name }}" value="{{ form.date_arrestation.value }}">
+                                            </div>
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label class="form-label" for="{{ form.date_mandat_arret.id_for_label }}">Date du mandat d'arrêt</label>
+                                            <div class="input-group">
+                                                <input type="date" class="form-control" name="{{ form.date_mandat_arret.name }}" value="{{ form.date_mandat_arret.value }}">
+                                            </div>
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label class="form-label" for="{{ form.date_confirmation.id_for_label }}">Date de confirmation</label>
+                                            <div class="input-group">
+                                                <input type="date" class="form-control" name="{{ form.date_confirmation.name }}" value="{{ form.date_confirmation.value }}">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Informations du prévenu -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">Informations du prévenu</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.idnn.id_for_label }}">IDNN</label>
+                                            {{ civile_form.idnn }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.nom.id_for_label }}">Nom</label>
+                                            {{ civile_form.nom }}
+                                    </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.postnom.id_for_label }}">Postnom</label>
+                                            {{ civile_form.postnom }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.prenom.id_for_label }}">Prénom</label>
+                                            {{ civile_form.prenom }}
+                                    </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.genre.id_for_label }}">Genre</label>
+                                            {{ civile_form.genre }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.date_naissance.id_for_label }}">Date de naissance</label>
+                                            {{ civile_form.date_naissance }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.lieu_naissance.id_for_label }}">Lieu de naissance</label>
+                                            {{ civile_form.lieu_naissance }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.village.id_for_label }}">Village</label>
+                                            {{ civile_form.village }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.territoire.id_for_label }}">Territoire</label>
+                                            {{ civile_form.territoire }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.profession.id_for_label }}">Profession</label>
+                                            {{ civile_form.profession }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.etatcivile.id_for_label }}">État civil</label>
+                                            {{ civile_form.etatcivile }}
+                                    </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.telephone.id_for_label }}">Téléphone</label>
+                                            {{ civile_form.telephone }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.email.id_for_label }}">Email</label>
+                                            {{ civile_form.email }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.adresse.id_for_label }}">Adresse</label>
+                                            {{ civile_form.adresse }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.numeromaison.id_for_label }}">Numéro de maison</label>
+                                            {{ civile_form.numeromaison }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.avenue_historique.id_for_label }}">Avenue</label>
+                                            {{ civile_form.avenue_historique }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.province.id_for_label }}">Province</label>
+                                            {{ civile_form.province }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.ville.id_for_label }}">Ville</label>
+                                            {{ civile_form.ville }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.commune.id_for_label }}">Commune</label>
+                                            {{ civile_form.commune }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.photo.id_for_label }}">Photo du prévenu</label>
+                                            {{ civile_form.photo }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Informations des parents -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">Informations des parents</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.nompere.id_for_label }}">Nom du père</label>
+                                            {{ civile_form.nompere }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.nommere.id_for_label }}">Nom de la mère</label>
+                                            {{ civile_form.nommere }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Informations physiques -->
+                        <div class="card mb-4">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">Informations physiques</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.groupesanguin.id_for_label }}">Groupe sanguin</label>
+                                            {{ civile_form.groupesanguin }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.taille.id_for_label }}">Taille (cm)</label>
+                                            {{ civile_form.taille }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.poids.id_for_label }}">Poids (kg)</label>
+                                            {{ civile_form.poids }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.couleurcheveux.id_for_label }}">Couleur des cheveux</label>
+                                            {{ civile_form.couleurcheveux }}
+                                        </div>
+                                        <div class="form-group mb-3">
+                                            <label for="{{ civile_form.couleuryeux.id_for_label }}">Couleur des yeux</label>
+                                            {{ civile_form.couleuryeux }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Ajout du champ d'upload de preuve pour le dossier -->
+                        <div class="form-group mb-3">
+                            <label for="{{ form.preuve_upload.id_for_label }}">Ajouter une preuve (fichier)</label>
+                            {{ form.preuve_upload }}
+                        </div>
+
+                        <!-- Boutons d'action -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                            <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                            <a href="{% url 'detail_dossier' dossier.numerodossier %}" class="btn btn-secondary">Annuler</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+    $('#id_province').change(function() {
+        var provinceId = $(this).val();
+        if (provinceId) {
+            $.ajax({
+                url: '/api/villes/' + provinceId + '/',
+                type: 'GET',
+                success: function(data) {
+                    var options = '<option value="">---------</option>';
+                    $.each(data, function(index, ville) {
+                        options += '<option value="' + ville.id + '">' + ville.nom + '</option>';
+                    });
+                    $('#id_ville').html(options);
+                    $('#id_commune').html('<option value="">---------</option>');
+                },
+                error: function() {
+                    $('#id_ville').html('<option value="">---------</option>');
+                    $('#id_commune').html('<option value="">---------</option>');
+                }
+            });
+        } else {
+            $('#id_ville').html('<option value="">---------</option>');
+            $('#id_commune').html('<option value="">---------</option>');
+        }
+    });
+
+    $('#id_ville').change(function() {
+        var villeId = $(this).val();
+        if (villeId) {
+            $.ajax({
+                url: '/api/communes/' + villeId + '/',
+                type: 'GET',
+                success: function(data) {
+                    var options = '<option value="">---------</option>';
+                    $.each(data, function(index, commune) {
+                        options += '<option value="' + commune.id + '">' + commune.nom + '</option>';
+                    });
+                    $('#id_commune').html(options);
+                },
+                error: function() {
+                    $('#id_commune').html('<option value="">---------</option>');
+                }
+            });
+        } else {
+            $('#id_commune').html('<option value="">---------</option>');
+        }
+    });
+});
+</script>
+{% endblock %} 

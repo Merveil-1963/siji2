@@ -1,0 +1,87 @@
+{% extends 'SIJI/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Résultats de la Recherche</h2>
+    
+    {% if message %}
+    <div class="alert alert-info">
+        {{ message }}
+    </div>
+    {% endif %}
+
+    {% if civiles %}
+        {% for civile in civiles %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h4>Informations du Civil</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <p><strong>IDNN:</strong> {{ civile.idnn }}</p>
+                        <p><strong>Nom:</strong> {{ civile.nom }}</p>
+                        <p><strong>Postnom:</strong> {{ civile.postnom }}</p>
+                        <p><strong>Prénom:</strong> {{ civile.prenom }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Date de naissance:</strong> {{ civile.date_naissance }}</p>
+                        <p><strong>Lieu de naissance:</strong> {{ civile.lieu_naissance }}</p>
+                        <p><strong>Téléphone:</strong> {{ civile.telephone }}</p>
+                        <p><strong>Email:</strong> {{ civile.email }}</p>
+                    </div>
+                    <div class="col-md-4">
+                        <p><strong>Adresse:</strong> {{ civile.adresse }}</p>
+                        <p><strong>Village:</strong> {{ civile.village }}</p>
+                        <p><strong>Territoire:</strong> {{ civile.territoire }}</p>
+                        <p><strong>Profession:</strong> {{ civile.profession }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if dossiers %}
+        <h3>Dossiers associés</h3>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Numéro du dossier</th>
+                        <th>Préventions</th>
+                        <th>Date de création</th>
+                        <th>Statut</th>
+                        <th>Centre de police</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for dossier in dossiers %}
+                    <tr>
+                        <td>{{ dossier.numerodossier }}</td>
+                        <td>{{ dossier.preventions }}</td>
+                        <td>{{ dossier.datecreation }}</td>
+                        <td>{{ dossier.get_statut_display }}</td>
+                        <td>{{ dossier.centre_police }}</td>
+                        <td>
+                            <a href="{% url 'detail_dossier' dossier.numerodossier %}" class="btn btn-info btn-sm">Détails</a>
+                            {% if user.role == 'opj' and dossier.opj_createur == user and dossier.statut in 'nouveau,en_cours_opj,retourne_opj' %}
+                                <a href="{% url 'modifier_dossier' dossier.numerodossier %}" class="btn btn-warning btn-sm">Modifier</a>
+                            {% elif user.role == 'secretaire' and dossier.secretaire_assigne == user and dossier.statut in 'nouveau,en_cours_secretaire,retourne_secretaire' %}
+                                <a href="{% url 'modifier_dossier' dossier.numerodossier %}" class="btn btn-warning btn-sm">Corriger</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+
+    <div class="mt-3">
+        <a href="{% url 'rechercher_dossiers_idnn' %}" class="btn btn-primary">Nouvelle recherche</a>
+        <a href="{% url 'liste_dossiers' %}" class="btn btn-secondary">Retour à la liste</a>
+    </div>
+</div>
+{% endblock %} 

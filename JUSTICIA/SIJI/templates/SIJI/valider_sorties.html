@@ -1,0 +1,77 @@
+{% extends 'SIJI/base.html' %}
+{% load static %}
+
+{% block title %}Valider Sorties{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h2 class="mt-4">Valider Sorties</h2>
+            
+            <!-- Messages -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Liste des permissions en attente -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Permissions en Attente</h5>
+                </div>
+                <div class="card-body">
+                    {% if permissions %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Nom</th>
+                                        <th>Motif</th>
+                                        <th>Date Sortie</th>
+                                        <th>Date Retour</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for permission in permissions %}
+                                    <tr>
+                                        <td>{{ permission.personne.get_full_name }}</td>
+                                        <td>{{ permission.motif }}</td>
+                                        <td>{{ permission.date_sortie|date:"d/m/Y H:i" }}</td>
+                                        <td>{{ permission.date_retour|date:"d/m/Y H:i" }}</td>
+                                        <td>
+                                            <form method="post" class="d-inline" style="margin-right: 10px;">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="valider">
+                                                <input type="hidden" name="personne_id" value="{{ permission.personne.id }}">
+                                                <button type="submit" class="btn btn-sm btn-primary">
+                                                    <i class="fas fa-check"></i> Valider
+                                                </button>
+                                            </form>
+                                            <form method="post" class="d-inline">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="refuser">
+                                                <input type="hidden" name="personne_id" value="{{ permission.personne.id }}">
+                                                <button type="submit" class="btn btn-sm btn-danger">
+                                                    <i class="fas fa-times"></i> Refuser
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-center">Aucune permission de sortie en attente.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

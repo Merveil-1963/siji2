@@ -1,0 +1,1368 @@
+{% extends 'SIJI/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+    
+    :root {
+        --primary-color: #1e40af;
+        --primary-light: #3b82f6;
+        --secondary-color: #16a34a;
+        --accent-color: #f59e0b;
+        --danger-color: #dc2626;
+        --warning-color: #d97706;
+        --success-color: #16a34a;
+        --info-color: #0ea5e9;
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --gray-600: #4b5563;
+        --gray-800: #1f2937;
+        --gray-900: #111827;
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        --border-radius: 12px;
+        --border-radius-lg: 16px;
+        --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: linear-gradient(135deg, var(--gray-50) 0%, var(--gray-100) 100%);
+        color: var(--gray-800);
+        line-height: 1.6;
+    }
+
+    /* Animations et transitions */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes pulse {
+        0%, 100% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.05);
+        }
+    }
+
+    .animate-fade-in {
+        animation: fadeInUp 0.6s ease-out forwards;
+    }
+
+    .animate-slide-in {
+        animation: slideInLeft 0.5s ease-out forwards;
+    }
+
+    /* Header officiel */
+    .official-header {
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 50%, var(--accent-color) 100%);
+        padding: 2.5rem 2rem;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-xl);
+        color: white;
+        text-align: center;
+        margin-bottom: 2rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .official-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+        pointer-events: none;
+    }
+
+    .official-header h1 {
+        font-size: 2.25rem;
+        font-weight: 700;
+        letter-spacing: -0.025em;
+        margin-bottom: 0.5rem;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .official-header h3, .official-header h4 {
+        font-weight: 500;
+        opacity: 0.95;
+    }
+
+    .drc-flag-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+    }
+
+    .drc-flag-img {
+        width: 70px;
+        height: 50px;
+        object-fit: cover;
+        border-radius: 8px;
+        box-shadow: var(--shadow-md);
+        transition: var(--transition);
+    }
+
+    .drc-flag-img:hover {
+        transform: scale(1.1);
+        box-shadow: var(--shadow-lg);
+    }
+
+    /* Cards modernes */
+    .modern-card {
+        background: white;
+        border-radius: var(--border-radius-lg);
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--gray-200);
+        transition: var(--transition);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .modern-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-xl);
+    }
+
+    .card-header-modern {
+        padding: 1.5rem 2rem;
+        border-bottom: 1px solid var(--gray-200);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .card-header-modern::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, transparent 0%, rgba(255, 255, 255, 0.1) 50%, transparent 100%);
+        pointer-events: none;
+    }
+
+    .card-header-primary {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+        color: white;
+    }
+
+    .card-header-success {
+        background: linear-gradient(135deg, var(--secondary-color), #22c55e);
+        color: white;
+    }
+
+    .card-header-warning {
+        background: linear-gradient(135deg, var(--warning-color), var(--accent-color));
+        color: white;
+    }
+
+    .card-header-danger {
+        background: linear-gradient(135deg, var(--danger-color), #ef4444);
+        color: white;
+    }
+
+    .card-body-modern {
+        padding: 2rem;
+    }
+
+    /* Info cards */
+    .info-card {
+        background: linear-gradient(135deg, var(--gray-50), white);
+        border: 1px solid var(--gray-200);
+        border-left: 4px solid var(--primary-color);
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        transition: var(--transition);
+        height: 100%;
+    }
+
+    .info-card:hover {
+        border-left-color: var(--accent-color);
+        transform: translateX(4px);
+        box-shadow: var(--shadow-md);
+    }
+
+    .info-card h6 {
+        color: var(--primary-color);
+        font-weight: 600;
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .info-card p {
+        margin-bottom: 0.75rem;
+        font-size: 0.95rem;
+    }
+
+    .info-card p:last-child {
+        margin-bottom: 0;
+    }
+
+    /* Badges modernes */
+    .status-badge {
+        font-size: 0.875rem;
+        font-weight: 500;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        border: none;
+        letter-spacing: 0.025em;
+        transition: var(--transition);
+    }
+
+    .status-badge:hover {
+        transform: scale(1.05);
+    }
+
+    .badge-count {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    /* Tables modernes */
+    .table-modern {
+        border-radius: var(--border-radius);
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+        background: white;
+    }
+
+    .table-modern thead {
+        background: linear-gradient(135deg, var(--gray-100), var(--gray-200));
+    }
+
+    .table-modern th {
+        font-weight: 600;
+        letter-spacing: 0.025em;
+        border-bottom: 2px solid var(--gray-300);
+        padding: 1rem;
+        font-size: 0.875rem;
+        text-transform: uppercase;
+    }
+
+    .table-modern td {
+        padding: 1rem;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--gray-200);
+        transition: var(--transition);
+    }
+
+    .table-modern tbody tr {
+        transition: var(--transition);
+    }
+
+    .table-modern tbody tr:hover {
+        background: var(--gray-50);
+        transform: scale(1.01);
+    }
+
+    .table-modern tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Boutons modernes */
+    .btn-modern {
+        border-radius: 50px;
+        padding: 0.75rem 1.5rem;
+        font-weight: 500;
+        font-size: 0.875rem;
+        border: none;
+        transition: var(--transition);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+        letter-spacing: 0.025em;
+    }
+
+    .btn-modern:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+        text-decoration: none;
+    }
+
+    .btn-modern:active {
+        transform: translateY(0);
+    }
+
+    .btn-primary-modern {
+        background: linear-gradient(135deg, var(--primary-color), var(--primary-light));
+        color: white;
+    }
+
+    .btn-secondary-modern {
+        background: linear-gradient(135deg, var(--gray-600), var(--gray-800));
+        color: white;
+    }
+
+    .btn-success-modern {
+        background: linear-gradient(135deg, var(--secondary-color), #22c55e);
+        color: white;
+    }
+
+    .btn-warning-modern {
+        background: linear-gradient(135deg, var(--warning-color), var(--accent-color));
+        color: white;
+    }
+
+    .btn-danger-modern {
+        background: linear-gradient(135deg, var(--danger-color), #ef4444);
+        color: white;
+    }
+
+    .btn-info-modern {
+        background: linear-gradient(135deg, var(--info-color), #38bdf8);
+        color: white;
+    }
+
+    /* Bouton d'impression flottant */
+    .print-btn {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 1000;
+        border-radius: 50px;
+        padding: 1rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 600;
+        background: linear-gradient(135deg, var(--secondary-color), #22c55e);
+        color: white;
+        border: none;
+        box-shadow: var(--shadow-xl);
+        transition: var(--transition);
+        cursor: pointer;
+    }
+
+    .print-btn:hover {
+        transform: translateY(-4px) scale(1.05);
+        box-shadow: 0 20px 40px rgba(22, 163, 74, 0.4);
+    }
+
+    .print-btn:active {
+        transform: translateY(-2px) scale(1.02);
+    }
+
+    /* Alertes personnalisées */
+    .alert-modern {
+        border: none;
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        box-shadow: var(--shadow-md);
+        border-left: 4px solid;
+    }
+
+    .alert-success-modern {
+        background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+        border-left-color: var(--secondary-color);
+        color: #14532d;
+    }
+
+    .alert-warning-modern {
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        border-left-color: var(--warning-color);
+        color: #92400e;
+    }
+
+    .alert-info-modern {
+        background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+        border-left-color: var(--info-color);
+        color: #1e40af;
+    }
+
+    .alert-danger-modern {
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        border-left-color: var(--danger-color);
+        color: #991b1b;
+    }
+
+    /* Zone vide stylisée */
+    .empty-state {
+        text-align: center;
+        padding: 3rem 2rem;
+        background: linear-gradient(135deg, var(--gray-50), white);
+        border-radius: var(--border-radius);
+        border: 2px dashed var(--gray-300);
+        transition: var(--transition);
+    }
+
+    .empty-state:hover {
+        border-color: var(--primary-light);
+        transform: translateY(-2px);
+    }
+
+    .empty-state-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.6;
+    }
+
+    .empty-state h6 {
+        color: var(--gray-800);
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        color: var(--gray-600);
+        margin: 0;
+    }
+
+    /* Statistiques rapides */
+    .stats-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 1.5rem;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-md);
+        text-align: center;
+        transition: var(--transition);
+        border-top: 4px solid;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .stat-card-primary {
+        border-top-color: var(--primary-color);
+    }
+
+    .stat-card-success {
+        border-top-color: var(--secondary-color);
+    }
+
+    .stat-card-warning {
+        border-top-color: var(--warning-color);
+    }
+
+    .stat-card-danger {
+        border-top-color: var(--danger-color);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--gray-600);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .official-header {
+            padding: 2rem 1rem;
+        }
+
+        .official-header h1 {
+            font-size: 1.75rem;
+        }
+
+        .drc-flag-container {
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .card-body-modern {
+            padding: 1.5rem;
+        }
+
+        .info-card {
+            margin-bottom: 1rem;
+        }
+
+        .print-btn {
+            bottom: 1rem;
+            right: 1rem;
+            padding: 0.75rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .stats-container {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .stats-container {
+            grid-template-columns: 1fr;
+        }
+
+        .btn-modern {
+            width: 100%;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .table-responsive {
+            font-size: 0.875rem;
+        }
+    }
+
+    /* Styles d'impression optimisés */
+    @media print {
+        * {
+            -webkit-print-color-adjust: exact !important;
+            color-adjust: exact !important;
+        }
+
+        body {
+            visibility: hidden;
+            background: white;
+        }
+
+        .print-area {
+            visibility: visible;
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            margin: 0;
+            padding: 0;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        .print-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        .print-flag {
+            width: 60px;
+            height: 40px;
+            object-fit: cover;
+        }
+
+        .print-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+            font-size: 11px;
+        }
+
+        .print-table td, .print-table th {
+            padding: 8px;
+            border: 1px solid #333;
+            text-align: left;
+        }
+
+        .print-table th {
+            background-color: #f0f0f0 !important;
+            font-weight: bold;
+        }
+
+        .print-footer {
+            margin-top: 2rem;
+            border-top: 1px solid #333;
+            padding-top: 1rem;
+            font-size: 11px;
+        }
+    }
+
+    /* Effets de chargement */
+    .loading-shimmer {
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+        0% {
+            background-position: -200% 0;
+        }
+        100% {
+            background-position: 200% 0;
+        }
+    }
+
+    /* Tooltips personnalisés */
+    .tooltip-custom {
+        position: relative;
+        cursor: help;
+    }
+
+    .tooltip-custom::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        bottom: 125%;
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--gray-900);
+        color: white;
+        padding: 0.5rem 0.75rem;
+        border-radius: 6px;
+        font-size: 0.75rem;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transition: var(--transition);
+        z-index: 1000;
+    }
+
+    .tooltip-custom:hover::after {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    /* Indicateurs de statut */
+    .status-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .status-clean {
+        background: linear-gradient(135deg, #dcfce7, #bbf7d0);
+        color: #14532d;
+        border: 1px solid #22c55e;
+    }
+
+    .status-record {
+        background: linear-gradient(135deg, #fee2e2, #fecaca);
+        color: #991b1b;
+        border: 1px solid #ef4444;
+    }
+
+    /* Sections avec icônes */
+    .section-icon {
+        width: 24px;
+        height: 24px;
+        margin-right: 0.75rem;
+        opacity: 0.9;
+    }
+
+    /* Amélioration de l'accessibilité */
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    /* Focus states pour l'accessibilité */
+    .btn-modern:focus,
+    .info-card:focus-within {
+        outline: 2px solid var(--primary-light);
+        outline-offset: 2px;
+    }
+</style>
+
+<div class="container-fluid mt-4">
+    <!-- En-tête officiel amélioré -->
+    <div class="official-header animate-fade-in">
+        <div class="drc-flag-container">
+            <img src="{% static 'rdclogo.png' %}" alt="Drapeau République Démocratique du Congo" class="drc-flag-img">
+            <div>
+                <h1>RÉPUBLIQUE DÉMOCRATIQUE DU CONGO</h1>
+                <h3>MINISTÈRE DE LA JUSTICE</h3>
+                <h4>Direction Générale des Affaires Judiciaires</h4>
+                <p style="margin: 0; font-size: 1rem; opacity: 0.9;">Consolidation des Casiers Judiciaires</p>
+            </div>
+            <img src="{% static 'rdclogo.png' %}" alt="Drapeau République Démocratique du Congo" class="drc-flag-img">
+        </div>
+    </div>
+
+    <!-- Messages d'alerte améliorés -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert-modern alert-{{ message.tags }}-modern animate-slide-in no-print" role="alert">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    {% if message.tags == 'success' %}
+                        <svg class="section-icon" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                        </svg>
+                    {% elif message.tags == 'warning' %}
+                        <svg class="section-icon" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                        </svg>
+                    {% else %}
+                        <svg class="section-icon" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" clip-rule="evenodd"/>
+                        </svg>
+                    {% endif %}
+                    <div>
+                        <h6 style="margin: 0; font-weight: 600;">{{ message.tags|title }}</h6>
+                        <p style="margin: 0;">{{ message }}</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer" 
+                        style="position: absolute; top: 1rem; right: 1rem;"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <!-- Statistiques rapides -->
+    <div class="stats-container animate-fade-in no-print">
+        <div class="stat-card stat-card-primary">
+            <div class="stat-number" style="color: var(--primary-color);">{{ casiers.count }}</div>
+            <div class="stat-label">Casiers Judiciaires</div>
+        </div>
+        <div class="stat-card stat-card-success">
+            <div class="stat-number" style="color: var(--secondary-color);">{{ dossiers.count }}</div>
+            <div class="stat-label">Dossiers Judiciaires</div>
+        </div>
+        <div class="stat-card stat-card-danger">
+            <div class="stat-number" style="color: var(--danger-color);">{{ fardes.count }}</div>
+            <div class="stat-label">Fardes Judiciaires</div>
+        </div>
+        <div class="stat-card stat-card-warning">
+            {% if fardes %}
+                <div class="stat-number" style="color: var(--danger-color);">✗</div>
+                <div class="stat-label">Casier Non Vierge</div>
+            {% else %}
+                <div class="stat-number" style="color: var(--secondary-color);">✓</div>
+                <div class="stat-label">Casier Vierge</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Informations de la Personne -->
+    <div class="modern-card animate-fade-in">
+        <div class="card-header-modern card-header-primary">
+            <h5 style="margin: 0; font-weight: 600; display: flex; align-items: center; gap: 0.75rem;">
+                <svg class="section-icon" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                </svg>
+                Informations de la Personne
+            </h5>
+        </div>
+        <div class="card-body-modern">
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="info-card">
+                        <h6>
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 2a4 4 0 00-4 4v1H5a1 1 0 00-.994.89l-1 9A1 1 0 004 18h12a1 1 0 00.994-1.11l-1-9A1 1 0 0015 7h-1V6a4 4 0 00-4-4zM8 6a2 2 0 114 0v1H8V6z" clip-rule="evenodd"/>
+                            </svg>
+                            Identité Civile
+                        </h6>
+                        <p><strong>Nom Complet :</strong> {{ personne.nom }} {{ personne.postnom }} {{ personne.prenom }}</p>
+                        <p><strong>IDNN :</strong> <span class="status-badge" style="background: var(--primary-color); color: white;">{{ personne.idnn }}</span></p>
+                        <p><strong>Genre :</strong> {{ personne.get_genre_display }}</p>
+                        <p><strong>Date de Naissance :</strong> {{ personne.date_naissance|date:"d F Y"|default:"-" }}</p>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="info-card">
+                        <h6>
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-6a1 1 0 00-1-1H9a1 1 0 00-1 1v6a1 1 0 01-1 1H4a1 1 0 110-2V4z" clip-rule="evenodd"/>
+                            </svg>
+                            Coordonnées & Contact
+                        </h6>
+                        <p><strong>Profession :</strong> {{ personne.profession|default:"Non renseignée" }}</p>
+                        <p><strong>Adresse :</strong> {{ personne.adresse|default:"Non renseignée" }}</p>
+                        <p><strong>Téléphone :</strong> {{ personne.telephone|default:"Non renseigné" }}</p>
+                        <p><strong>Email :</strong> {{ personne.email|default:"Non renseigné" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Casiers Judiciaires -->
+    <div class="modern-card animate-fade-in">
+        <div class="card-header-modern card-header-success">
+            <h5 style="margin: 0; font-weight: 600; display: flex; align-items: center; justify-content: space-between;">
+                <span style="display: flex; align-items: center; gap: 0.75rem;">
+                    <svg class="section-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M4 3a2 2 0 100 4h12a2 2 0 100-4H4z"/>
+                        <path fill-rule="evenodd" d="M3 8h14v7a2 2 0 01-2 2H5a2 2 0 01-2-2V8zm5 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" clip-rule="evenodd"/>
+                    </svg>
+                    Casiers Judiciaires
+                </span>
+                <span class="badge-count status-badge">{{ casiers.count }}</span>
+            </h5>
+        </div>
+        <div class="card-body-modern">
+            {% if casiers %}
+                <div class="table-responsive">
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>N° Casier</th>
+                                <th>ID Casier</th>
+                                <th>Date Création</th>
+                                <th>Dernière MAJ</th>
+                                <th>Inspecteur</th>
+                                <th class="no-print">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for casier in casiers %}
+                                <tr>
+                                    <td>
+                                        <span class="status-badge" style="background: var(--primary-color); color: white;">
+                                            #{{ casier.numero_casier }}
+                                        </span>
+                                    </td>
+                                    <td style="font-weight: 500;">{{ casier.idCasier }}</td>
+                                    <td>{{ casier.date_creation|date:"d/m/Y H:i" }}</td>
+                                    <td>{{ casier.derniere_mise_a_jour|date:"d/m/Y H:i" }}</td>
+                                    <td>{{ casier.inspecteur_responsable.get_full_name|default:"-" }}</td>
+                                    <td class="no-print">
+                                        <div style="display: flex; gap: 0.5rem;">
+                                            <a href="{% url 'mettre_a_jour_casier_judiciaire' casier.idCasier %}" 
+                                               class="btn btn-warning btn-sm btn-modern tooltip-custom"
+                                               data-tooltip="Modifier le casier">
+                                                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/>
+                                                </svg>
+                                            </a>
+                                            <a href="{% url 'delivrer_extrait_casier' casier.idCasier %}" 
+                                               class="btn btn-info btn-sm btn-modern tooltip-custom"
+                                               data-tooltip="Générer PDF">
+                                                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V7.414A2 2 0 0015.414 6L12 2.586A2 2 0 0010.586 2H6zm5 6a1 1 0 10-2 0v3.586l-1.293-1.293a1 1 0 10-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 11.586V8z" clip-rule="evenodd"/>
+                                                </svg>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <svg class="empty-state-icon" fill="currentColor" viewBox="0 0 20 20" style="color: var(--gray-400);">
+                        <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-6a1 1 0 00-1-1H9a1 1 0 00-1 1v6a1 1 0 01-1 1H4a1 1 0 110-2V4z" clip-rule="evenodd"/>
+                    </svg>
+                    <h6>Aucun casier judiciaire</h6>
+                    <p>Aucun casier judiciaire trouvé pour cette personne.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Dossiers Judiciaires -->
+    <div class="modern-card animate-fade-in">
+        <div class="card-header-modern card-header-warning">
+            <h5 style="margin: 0; font-weight: 600; display: flex; align-items: center; justify-content: space-between;">
+                <span style="display: flex; align-items: center; gap: 0.75rem;">
+                    <svg class="section-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/>
+                    </svg>
+                    Dossiers Judiciaires
+                </span>
+                <span class="badge-count status-badge">{{ dossiers.count }}</span>
+            </h5>
+        </div>
+        <div class="card-body-modern">
+            {% if dossiers %}
+                <div class="table-responsive">
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>Numéro Dossier</th>
+                                <th>Titre</th>
+                                <th>Statut</th>
+                                <th>Date Création</th>
+                                <th class="no-print">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for dossier in dossiers %}
+                                <tr>
+                                    <td style="font-weight: 500; color: var(--primary-color);">{{ dossier.numerodossier }}</td>
+                                    <td>{{ dossier.titre|truncatechars:50 }}</td>
+                                    <td>
+                                        <span class="status-badge" style="background: var(--gray-600); color: white;">
+                                            {{ dossier.get_statut_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ dossier.datecreation|date:"d/m/Y" }}</td>
+                                    <td class="no-print">
+                                        {% if user.role == 'secretaire' or user.role == 'inspecteur' %}
+                                            <a href="{% url 'detail_dossier_secretaire' dossier.numerodossier %}" 
+                                               class="btn btn-primary btn-sm btn-modern">
+                                                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                                                    <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+                                                </svg>
+                                                Voir
+                                            </a>
+                                        {% else %}
+                                            <a href="{% url 'detail_dossier' dossier.numerodossier %}" 
+                                               class="btn btn-primary btn-sm btn-modern">
+                                                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                                                    <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+                                                </svg>
+                                                Voir
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <svg class="empty-state-icon" fill="currentColor" viewBox="0 0 20 20" style="color: var(--info-color);">
+                        <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z" clip-rule="evenodd"/>
+                    </svg>
+                    <h6>Aucun dossier judiciaire</h6>
+                    <p>Aucun dossier judiciaire trouvé pour cette personne.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Fardes Judiciaires -->
+    <div class="modern-card animate-fade-in">
+        <div class="card-header-modern card-header-danger">
+            <h5 style="margin: 0; font-weight: 600; display: flex; align-items: center; justify-content: space-between;">
+                <span style="display: flex; align-items: center; gap: 0.75rem;">
+                    <svg class="section-icon" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd"/>
+                    </svg>
+                    Fardes Judiciaires
+                </span>
+                <span class="badge-count status-badge">{{ fardes.count }}</span>
+            </h5>
+        </div>
+        <div class="card-body-modern">
+            {% if fardes %}
+                <div class="alert-modern alert-danger-modern" style="margin-bottom: 2rem;">
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <svg style="width: 2rem; height: 2rem; flex-shrink: 0;" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+                        </svg>
+                        <div>
+                            <h6 style="margin: 0; font-weight: 600;">Attention : Casier Judiciaire Non Vierge</h6>
+                            <p style="margin: 0;">Cette personne possède des antécédents judiciaires enregistrés.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-modern">
+                        <thead>
+                            <tr>
+                                <th>Numéro Farde</th>
+                                <th>Type d'Infraction</th>
+                                <th>Statut</th>
+                                <th>Date Ouverture</th>
+                                <th>Peines</th>
+                                <th class="no-print">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for farde in fardes %}
+                                <tr>
+                                    <td style="font-weight: 500; color: var(--danger-color);">{{ farde.numero_farde }}</td>
+                                    <td>{{ farde.type_infraction|default:"Non spécifiée" }}</td>
+                                    <td>
+                                        {% if farde.statut_farde == 'CONDAMNATION_ENREGISTREE' %}
+                                            <span class="status-indicator status-record">
+                                                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                                                </svg>
+                                                Condamné
+                                            </span>
+                                        {% elif farde.statut_farde == 'AFFAIRE_CLOSE' %}
+                                            <span class="status-badge" style="background: var(--warning-color); color: white;">Affaire Close</span>
+                                        {% else %}
+                                            <span class="status-badge" style="background: var(--gray-600); color: white;">{{ farde.get_statut_farde_display }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ farde.date_ouverture|date:"d/m/Y" }}</td>
+                                    <td>
+                                        {% for peine in farde.peines.all %}
+                                            <div style="margin-bottom: 0.5rem;">
+                                                <div style="font-size: 0.875rem; color: var(--gray-600); margin-bottom: 0.25rem;">
+                                                    {{ peine.get_type_peine_display }}
+                                                </div>
+                                                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                                    {% if peine.duree %}
+                                                        <span class="status-badge" style="background: var(--warning-color); color: white; font-size: 0.75rem;">
+                                                            {{ peine.duree }} jours
+                                                        </span>
+                                                    {% endif %}
+                                                    {% if peine.montant %}
+                                                        <span class="status-badge" style="background: var(--info-color); color: white; font-size: 0.75rem;">
+                                                            {{ peine.montant }} FC
+                                                        </span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        {% empty %}
+                                            <span style="color: var(--gray-600); font-style: italic;">Aucune peine enregistrée</span>
+                                        {% endfor %}
+                                    </td>
+                                    <td class="no-print">
+                                        <div style="display: flex; gap: 0.5rem;">
+                                            <a href="{% url 'detail_farde_et_dossier' farde.id %}" 
+                                               class="btn btn-info btn-sm btn-modern tooltip-custom"
+                                               data-tooltip="Voir les détails">
+                                                <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
+                                                    <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
+                                                </svg>
+                                            </a>
+                                            {% if farde.statut_farde == 'CONDAMNATION_ENREGISTREE' and casiers.count == 0 %}
+                                                <a href="{% url 'creer_casier_judiciaire_inspecteur' farde.id dossiers.first.numerodossier %}" 
+                                                   class="btn btn-success btn-sm btn-modern tooltip-custom"
+                                                   data-tooltip="Créer un casier">
+                                                    <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd"/>
+                                                    </svg>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state" style="border-color: var(--secondary-color); background: linear-gradient(135deg, #dcfce7, #bbf7d0);">
+                    <svg class="empty-state-icon" fill="currentColor" viewBox="0 0 20 20" style="color: var(--secondary-color);">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    <h6 style="color: var(--secondary-color);">Casier Judiciaire Vierge</h6>
+                    <p style="color: #14532d;">Aucune farde judiciaire trouvée. Cette personne n'a pas d'antécédents judiciaires.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Actions de navigation -->
+    <div class="d-flex flex-wrap gap-3 mb-4 no-print animate-slide-in">
+        <a href="{% url 'fardes_condamnees_inspecteur' %}" class="btn-modern btn-secondary-modern">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/>
+            </svg>
+            Retour aux Fardes Condamnées
+        </a>
+        <a href="{% url 'dashboard_inspecteur' %}" class="btn-modern btn-primary-modern">
+            <svg width="16" height="16" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z"/>
+            </svg>
+            Dashboard Principal
+        </a>
+    </div>
+</div>
+
+<!-- Bouton d'impression flottant avec animation -->
+<button onclick="printExtract()" class="print-btn no-print" id="printButton">
+    <svg width="20" height="20" fill="currentColor" viewBox="0 0 20 20" style="margin-right: 0.5rem;">
+        <path fill-rule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zm0 8H7v4h6v-4z" clip-rule="evenodd"/>
+    </svg>
+    Imprimer l'Extrait
+</button>
+
+<!-- Zone d'impression optimisée -->
+<div id="printArea" class="print-area" style="display: none;">
+    <div style="max-width: 800px; margin: 0 auto; padding: 20px; font-family: 'Times New Roman', serif; font-size: 12px; line-height: 1.4;">
+        <!-- En-tête officiel pour impression -->
+        <div class="print-header">
+            <table style="width: 100%; margin-bottom: 20px;">
+                <tr>
+                    <td style="width: 80px; text-align: center;">
+                        <img src="{% static 'rdclogo.png' %}" alt="Armoiries RDC" class="print-flag">
+                    </td>
+                    <td style="text-align: center;">
+                        <h1 style="margin: 0; font-size: 18px; font-weight: bold; color: #1e40af;">
+                            RÉPUBLIQUE DÉMOCRATIQUE DU CONGO
+                        </h1>
+                        <h2 style="margin: 5px 0; font-size: 16px; color: #1e40af;">
+                            MINISTÈRE DE LA JUSTICE
+                        </h2>
+                        <h3 style="margin: 5px 0; font-size: 14px; font-weight: bold;">
+                            DIRECTION GÉNÉRALE DES AFFAIRES JUDICIAIRES
+                        </h3>
+                        <h4 style="margin: 5px 0; font-size: 13px; text-decoration: underline;">
+                            EXTRAIT DU CASIER JUDICIAIRE
+                        </h4>
+                    </td>
+                    <td style="width: 80px; text-align: center;">
+                        <img src="{% static 'rdclogo.png' %}" alt="Armoiries RDC" class="print-flag">
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Informations générales -->
+        <div style="margin-bottom: 20px;">
+            <h4 style="background: #f8f9fa; padding: 10px; text-align: center; margin-bottom: 15px; border: 2px solid #1e40af; font-size: 14px; font-weight: bold;">
+                INFORMATIONS GÉNÉRALES DU REQUÉRANT
+            </h4>
+            
+            <table class="print-table">
+                <tr>
+                    <th style="width: 35%; background-color: #e9ecef !important;">NOM COMPLET</th>
+                    <td style="font-weight: bold;">{{ personne.nom }} {{ personne.postnom }} {{ personne.prenom }}</td>
+                </tr>
+                <tr>
+                    <th style="background-color: #e9ecef !important;">NUMÉRO D'IDENTIFICATION NATIONALE</th>
+                    <td style="font-weight: bold; color: #1e40af;">{{ personne.idnn }}</td>
+                </tr>
+                <tr>
+                    <th style="background-color: #e9ecef !important;">GENRE</th>
+                    <td>{{ personne.get_genre_display }}</td>
+                </tr>
+                <tr>
+                    <th style="background-color: #e9ecef !important;">DATE DE NAISSANCE</th>
+                    <td>{{ personne.date_naissance|date:"d F Y"|default:"Non renseignée" }}</td>
+                </tr>
+                <tr>
+                    <th style="background-color: #e9ecef !important;">PROFESSION</th>
+                    <td>{{ personne.profession|default:"Non renseignée" }}</td>
+                </tr>
+                <tr>
+                    <th style="background-color: #e9ecef !important;">ADRESSE</th>
+                    <td>{{ personne.adresse|default:"Non renseignée" }}</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Situation judiciaire -->
+        <div style="margin-bottom: 20px;">
+            <h4 style="background: {% if fardes %}#fee2e2{% else %}#dcfce7{% endif %}; padding: 10px; text-align: center; margin-bottom: 15px; border: 2px solid {% if fardes %}#dc2626{% else %}#16a34a{% endif %}; font-size: 14px; font-weight: bold;">
+                SITUATION JUDICIAIRE
+            </h4>
+            
+            {% if fardes %}
+                <div style="border: 2px solid #dc2626; padding: 15px; background: #fee2e2; margin-bottom: 15px;">
+                    <h3 style="color: #991b1b; margin-bottom: 10px; font-size: 14px; text-align: center; font-weight: bold;">
+                        ⚠️ CASIER JUDICIAIRE NON VIERGE ⚠️
+                    </h3>
+                    <p style="text-align: center; margin-bottom: 15px; font-weight: bold; color: #991b1b;">
+                        Cette personne possède {{ fardes.count }} antécédent{{ fardes.count|pluralize:"s" }} judiciaire{{ fardes.count|pluralize:"s" }} enregistré{{ fardes.count|pluralize:"s" }}.
+                    </p>
+                    
+                    {% for farde in fardes %}
+                        <div style="background: white; padding: 12px; margin: 8px 0; border: 1px solid #dc2626; border-radius: 6px;">
+                            <table style="width: 100%; font-size: 11px;">
+                                <tr>
+                                    <td style="font-weight: bold; width: 25%; padding: 4px 0;">N° FARDE :</td>
+                                    <td style="padding: 4px 0; color: #dc2626; font-weight: bold;">{{ farde.numero_farde }}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: bold; padding: 4px 0;">INFRACTION :</td>
+                                    <td style="padding: 4px 0;">{{ farde.type_infraction|default:"Non spécifiée" }}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: bold; padding: 4px 0;">DATE OUVERTURE :</td>
+                                    <td style="padding: 4px 0;">{{ farde.date_ouverture|date:"d F Y" }}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: bold; padding: 4px 0;">STATUT :</td>
+                                    <td style="padding: 4px 0;">
+                                        {% if farde.statut_farde == 'CONDAMNATION_ENREGISTREE' %}
+                                            <strong style="color: #dc2626;">CONDAMNATION ENREGISTRÉE</strong>
+                                        {% else %}
+                                            {{ farde.get_statut_farde_display }}
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                            
+                            {% if farde.peines.all %}
+                                <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid #e5e7eb;">
+                                    <p style="font-weight: bold; margin: 0 0 5px 0; font-size: 11px;">PEINES PRONONCÉES :</p>
+                                    <ul style="margin: 0; padding-left: 20px; font-size: 11px;">
+                                        {% for peine in farde.peines.all %}
+                                            <li style="margin-bottom: 3px;">
+                                                <strong>{{ peine.get_type_peine_display }}</strong>
+                                                {% if peine.duree %} - Durée : {{ peine.duree }} jours{% endif %}
+                                                {% if peine.montant %} - Montant : {{ peine.montant }} FC{% endif %}
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div style="border: 2px solid #16a34a; padding: 20px; background: #dcfce7; text-align: center;">
+                    <h3 style="color: #14532d; margin-bottom: 8px; font-size: 16px; font-weight: bold;">
+                        ✓ CASIER JUDICIAIRE VIERGE
+                    </h3>
+                    <p style="color: #14532d; margin: 0; font-size: 13px; font-weight: bold;">
+                        Aucune condamnation pénale enregistrée à ce jour
+                    </p>
+                    <p style="color: #14532d; margin: 5px 0 0 0; font-size: 12px;">
+                        Cette personne ne figure dans aucun registre de condamnation judiciaire.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Pied de page officiel -->
+        <div class="print-footer">
+            <table style="width: 100%; border-collapse: collapse; margin-top: 30px;">
+                <tr>
+                    <td style="width: 50%; vertical-align: top; padding-right: 20px;">
+                        <p style="margin: 3px 0; font-weight: bold;">DOCUMENT ÉTABLI LE :</p>
+                        <p id="currentDate" style="margin: 3px 0; font-size: 12px;"></p>
+                        <p style="margin: 10px 0 3px 0; font-weight: bold;">RÉFÉRENCE DU CASIER :</p>
+                        <p style="margin: 3px 0; font-size: 12px;">{% if casiers %}{{ casiers.first.idCasier }}{% else %}N/A - Casier Vierge{% endif %}</p>
+                        <p style="margin: 10px 0 3px 0; font-weight: bold;">NUMÉRO DE SÉRIE :</p>
+                        <p style="margin: 3px 0; font-size: 12px;">CJ-{{ personne.idnn }}-{% now "Y" %}</p>
+                    </td>
+                    <td style="width: 50%; text-align: center; vertical-align: top;">
+                        <p style="margin: 3px 0; font-weight: bold; font-size: 13px;">LE GREFFIER EN CHEF</p>
+                        <div style="height: 60px; margin: 15px 0;"></div>
+                        <div style="border-top: 1px solid #333; padding-top: 5px; display: inline-block; min-width: 150px;">
+                            <p style="margin: 0; font-size: 11px;">Signature et Cachet Officiel</p>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+            
+            <div style="margin-top: 25px; padding-top: 15px; border-top: 2px solid #1e40af; text-align: center; font-size: 10px; color: #666;">
+                <p style="margin: 3px 0; font-weight: bold;">AVERTISSEMENT LÉGAL</p>
+                <p style="margin: 3px 0;">Ce document est strictement confidentiel et ne peut être utilisé que dans le cadre légal prévu par la législation congolaise.</p>
+                <p style="margin: 3px 0;">Toute falsification, usage frauduleux ou divulgation non autorisée est passible de sanctions pénales conformément au Code Pénal.</p>
+                <p style="margin: 10px 0 3px 0; font-style: italic;">
+                    Document authentifié et sécurisé - Généré le <span id="printDate"></span>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Fonction principale d'impression
+function printExtract() {
+    // Mettre à jour les dates dans le document à imprimer
+    const currentDate = new Date().toLocaleDateString('fr-FR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    const printDate = new Date().toLocaleDateString('fr-FR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+    
+    document.getElementById('currentDate').textContent = currentDate;
+    document.getElementById('printDate').textContent = printDate;
+    
+    // Afficher la zone d'impression
+    const printArea = document.getElementById('printArea');
+    printArea.style.display = 'block';
+    
+    // Masquer le reste de la page pour l'impression
+    document.body.style.visibility = 'hidden';
+    document.body.style.background = 'white';
+    
+    // Petit délai pour s'assurer que les styles sont appliqués
+    setTimeout(() => {
+        // Déclencher l'impression
+        window.print();
+        
+        // Masquer la zone d'impression après l'impression
+        printArea.style.display = 'none';
+        
+        // Rétablir l'affichage normal de la page
+        document.body.style.visibility = 'visible';
+        document.body.style.background = '';
+    }, 300);
+}
+
+// Initialisation au chargement de la page
+document.addEventListener('DOMContentLoaded', function() {
+    // Configurer le bouton d'impression
+    const printBtn = document.getElementById('printButton');
+    if (printBtn) {
+        printBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            printExtract();
+        });
+    }
+    
+    // Raccourci clavier Ctrl/Cmd + P pour imprimer
+    document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+            e.preventDefault();
+            printExtract();
+        }
+    });
+});
+</script>
+
+{% endblock %}

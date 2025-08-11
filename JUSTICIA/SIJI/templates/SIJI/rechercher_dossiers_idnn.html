@@ -1,0 +1,91 @@
+{% extends 'SIJI/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Rechercher un Dossier</h2>
+    <div class="card">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="numero">Numéro (IDNN ou Numéro de dossier)</label>
+                            <input type="text" class="form-control" id="numero" name="numero" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="nom">Nom du civil</label>
+                            <input type="text" class="form-control" id="nom" name="nom" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-primary">Rechercher</button>
+                    <a href="{% url 'liste_dossiers' %}" class="btn btn-secondary">Retour à la liste</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if message %}
+    <div class="alert alert-info">
+        {{ message }}
+    </div>
+    {% endif %}
+
+    {% if civile_info %}
+    <div class="card mb-4">
+        <div class="card-header">Informations du Civil</div>
+        <div class="card-body">
+            <p><strong>IDNN:</strong> {{ civile_info.idnn }}</p>
+            <p><strong>Nom complet:</strong> {{ civile_info.get_full_name }}</p>
+            <p><strong>Date de naissance:</strong> {{ civile_info.date_naissance }}</p>
+            <p><strong>Lieu de naissance:</strong> {{ civile_info.lieu_naissance }}</p>
+            <p><strong>Adresse:</strong> {{ civile_info.adresse_historique }}</p>
+            <p><strong>Profession:</strong> {{ civile_info.profession }}</p>
+            <p><strong>État civil:</strong> {{ civile_info.etatcivile }}</p>
+        </div>
+    </div>
+
+    {% if dossiers %}
+    <div class="card">
+        <div class="card-header">Dossiers Judiciaires</div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Numéro</th>
+                            <th>Titre</th>
+                            <th>Date de création</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dossier in dossiers %}
+                        <tr>
+                            <td>{{ dossier.numerodossier }}</td>
+                            <td>{{ dossier.titre }}</td>
+                            <td>{{ dossier.datecreation }}</td>
+                            <td>{{ dossier.get_statut_display }}</td>
+                            <td>
+                                <a href="{% url 'detail_dossier' dossier.numerodossier %}" class="btn btn-sm btn-info">Détails</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-warning">
+        Aucun dossier trouvé pour ce civil.
+    </div>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %} 

@@ -1,0 +1,39 @@
+{% extends 'SIJI/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Modifier la Farde Judiciaire</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            {{ form.non_field_errors }}
+        </div>
+        <div class="mb-3">
+            <label for="id_numero_farde" class="form-label">Numéro de la farde</label>
+            {{ form.numero_farde }}
+            {{ form.numero_farde.errors }}
+        </div>
+        <div class="mb-3">
+            <label for="id_type_infraction" class="form-label">Type d'infraction</label>
+            {{ form.type_infraction }}
+            {{ form.type_infraction.errors }}
+        </div>
+        <div class="mb-3">
+            <label for="id_date_ouverture" class="form-label">Date d'ouverture</label>
+            {{ form.date_ouverture }}
+            {{ form.date_ouverture.errors }}
+        </div>
+        <div class="mb-3">
+            <label for="id_date_fermeture" class="form-label">Date de fermeture (optionnel)</label>
+            {{ form.date_fermeture }}
+            {{ form.date_fermeture.errors }}
+        </div>
+        <div class="mb-3">
+            <label for="id_type_farde" class="form-label">Type de farde</label>
+            {{ form.type_farde }}
+            {{ form.type_farde.errors }}
+        </div>
+        <button type="submit" class="btn btn-success">Enregistrer les modifications</button>
+        <a href="{% url 'detail_farde_et_dossier' farde.id %}" class="btn btn-secondary">Annuler</a>
+    </form>
+</div>
+{% endblock %} 

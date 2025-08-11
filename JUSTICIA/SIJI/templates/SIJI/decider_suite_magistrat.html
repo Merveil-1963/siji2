@@ -1,0 +1,48 @@
+{% extends 'SIJI/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Décision sur la Suite de la Farde : {{ farde.numero_farde }} (Dossier: {{ dossier.numerodossier }})</h2>
+    <p><strong>Titre du Dossier :</strong> {{ dossier.titre }}</p>
+    <p><strong>Personne concernée :</strong> {{ dossier.personne.get_full_name|default:dossier.personne.username }}</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card mt-4">
+        <div class="card-header">
+            <h4>Prendre une décision (Non-lieu ou Renvoi au Tribunal)</h4>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="decision" class="form-label">Choisissez une action :</label>
+                    <select class="form-select" id="decision" name="decision" required>
+                        <option value="" selected disabled>--- Sélectionner ---</option>
+                        <option value="non_lieu">Ordonner un Non-lieu (Classement sans suite + OMLD si applicable)</option>
+                        <option value="renvoi">Renvoyer l'affaire au Tribunal pour jugement</option>
+                    </select>
+                </div>
+
+                <!-- Ajouter champs pour motifs ou détails si nécessaire -->
+                <!-- 
+                <div class="mb-3">
+                    <label for="motifs" class="form-label">Motifs de la décision :</label>
+                    <textarea class="form-control" id="motifs" name="motifs" rows="3"></textarea>
+                </div>
+                -->
+
+                <button type="submit" class="btn btn-primary">Confirmer la décision</button>
+                <a href="{% url 'dashboard_magistrat' %}" class="btn btn-secondary">Annuler</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

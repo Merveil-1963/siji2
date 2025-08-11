@@ -1,0 +1,68 @@
+{% extends 'SIJI/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Chef de Prison{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h2 class="mt-4">Dashboard Chef de Prison</h2>
+            
+            <!-- Actions Rapides -->
+        
+            <!-- Fardes à Traiter -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title">Fardes à Traiter (Condamnés transmis par le Secrétaire)</h5>
+                </div>
+                <div class="card-body">
+                    {% if fardes_a_traiter %}
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Numéro Farde</th>
+                                        <th>Type d'infraction</th>
+                                        <th>Date de condamnation</th>
+                                        <th>Durée de la peine (jours)</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for farde in fardes_a_traiter %}
+                                    <tr>
+                                        <td>{{ farde.numero_farde }}</td>
+                                        <td>{{ farde.type_infraction|default:'-' }}</td>
+                                        <td>{% if farde.peines.first %}{{ farde.peines.first.date_decision|date:"d/m/Y" }}{% else %}-{% endif %}</td>
+                                        <td>{% if farde.peines.first %}{{ farde.peines.first.duree|default:'-' }}{% else %}-{% endif %}</td>
+                                        <td>
+                                            {% if farde.statut_farde == 'transmis_prison' %}
+                                            <form method="post" action="{% url 'valider_farde_chef_prison' farde.id %}" style="display:inline;">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-success">Valider</button>
+                                            </form>
+                                            {% endif %}
+                                            <a href="{% url 'detail_farde_et_dossier' farde.id %}" class="btn btn-sm btn-outline-primary ms-1">Détail</a>
+                                            {% if farde.peines.first and farde.peines.first.duree and farde.peines.first.date_decision %}
+                                                {% with date_fin=farde.peines.first.date_decision|add:farde.peines.first.duree %}
+                                                    {% if farde.peines.first.date_decision|date:'U'|add:farde.peines.first.duree|date:'U' <= now|date:'U' %}
+                                                        <a href="{% url 'remplir_permission_sortie' farde.id %}" class="btn btn-sm btn-warning ms-2">Permission de sortie</a>
+                                                    {% endif %}
+                                                {% endwith %}
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-center">Aucune farde à traiter pour le moment.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

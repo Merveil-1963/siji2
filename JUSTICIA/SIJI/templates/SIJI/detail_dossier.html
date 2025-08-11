@@ -1,0 +1,1221 @@
+{% extends 'SIJI/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid px-4 py-5">
+    <!-- En-tête officiel avec drapeau -->
+    <div class="official-header animate-fade-in">
+        <div class="drc-flag-container">
+            <img src="{% static 'rdclogo.png' %}" alt="Drapeau République Démocratique du Congo" class="drc-flag-img">
+            <div class="official-titles">
+                <h1>RÉPUBLIQUE DÉMOCRATIQUE DU CONGO</h1>
+                <h3>MINISTÈRE DE LA JUSTICE</h3>
+                <h4>Direction Générale des Affaires Judiciaires</h4>
+                <p class="subtitle">Consolidation des Casiers Judiciaires</p>
+            </div>
+            <img src="{% static 'rdclogo.png' %}" alt="Drapeau République Démocratique du Congo" class="drc-flag-img">
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <!-- En-tête avec titre et navigation -->
+            <div class="page-header mb-5">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="header-icon bg-gradient-primary me-3">
+                                <i class="fas fa-file-alt fa-2x text-white"></i>
+                            </div>
+                            <div>
+                                <h1 class="mb-0 fw-bold text-dark">Détails du Dossier</h1>
+                                <p class="text-muted mb-0">N° {{ dossier.numerodossier }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <div class="status-badge">
+                            {% if dossier.statut == 'nouveau' %}
+                                <span class="badge bg-success fs-6 px-3 py-2">
+                                    <i class="fas fa-plus-circle me-2"></i>{{ dossier.get_statut_display }}
+                                </span>
+                            {% elif dossier.statut == 'en_cours_opj' %}
+                                <span class="badge bg-warning fs-6 px-3 py-2">
+                                    <i class="fas fa-clock me-2"></i>{{ dossier.get_statut_display }}
+                                </span>
+                            {% elif dossier.statut == 'valide_opj' %}
+                                <span class="badge bg-info fs-6 px-3 py-2">
+                                    <i class="fas fa-check-circle me-2"></i>{{ dossier.get_statut_display }}
+                                </span>
+                            {% elif dossier.statut == 'retourne_opj' %}
+                                <span class="badge bg-danger fs-6 px-3 py-2">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>{{ dossier.get_statut_display }}
+                                </span>
+                            {% else %}
+                                <span class="badge bg-secondary fs-6 px-3 py-2">
+                                    <i class="fas fa-question-circle me-2"></i>{{ dossier.get_statut_display }}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Motif de retour (si le dossier a été retourné) -->
+            {% if dossier.statut == 'retourne_opj' and dossier.motif_retour %}
+            <div class="alert alert-warning border-0 shadow-sm mb-4" role="alert">
+                <div class="d-flex align-items-start">
+                    <div class="alert-icon me-3">
+                        <i class="fas fa-exclamation-triangle fa-2x text-warning"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h5 class="alert-heading fw-bold">
+                            <i class="fas fa-undo me-2"></i>Dossier Retourné par le Secrétaire
+                        </h5>
+                        <p class="mb-2">Ce dossier a été retourné et nécessite des corrections avant retransmission.</p>
+                        <hr class="my-3">
+                        <div class="motif-retour">
+                            <strong>Motif du retour :</strong>
+                            <div class="mt-2 p-3 bg-light rounded">
+                                {{ dossier.motif_retour|linebreaks }}
+                            </div>
+                        </div>
+                        <small class="text-muted mt-2 d-block">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Veuillez corriger les éléments mentionnés ci-dessus avant de retransmettre le dossier.
+                        </small>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Groupe d'impression -->
+            <div class="print-group">
+                <div class="row g-4">
+                    <!-- Informations du dossier -->
+                    <div class="col-lg-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-gradient-primary text-white border-0 py-3">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-folder-open me-2 fa-lg"></i>
+                                    <h5 class="mb-0 fw-bold">Informations du Dossier</h5>
+                                </div>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="info-grid">
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-hashtag text-primary me-2"></i>Numéro du dossier
+                                        </div>
+                                        <div class="info-value">{{ dossier.numerodossier }}</div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-heading text-primary me-2"></i>Titre
+                                        </div>
+                                        <div class="info-value">{{ dossier.previsions }}</div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-building text-primary me-2"></i>Centre de Police
+                                        </div>
+                                        <div class="info-value">{{ dossier.centre_police }}</div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-calendar-plus text-primary me-2"></i>Date de création
+                                        </div>
+                                        <div class="info-value">{{ dossier.datecreation|date:"d/m/Y" }}</div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-user-tie text-primary me-2"></i>Plaignant
+                                        </div>
+                                        <div class="info-value">{{ dossier.plaignant }}</div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-handcuffs text-primary me-2"></i>Date d'arrestation
+                                        </div>
+                                        <div class="info-value">
+                                            {% if dossier.date_arrestation %}
+                                                {{ dossier.date_arrestation|date:"d/m/Y" }}
+                                            {% else %}
+                                                <span class="text-muted">Non spécifiée</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-gavel text-primary me-2"></i>Date du mandat d'arrêt
+                                        </div>
+                                        <div class="info-value">
+                                            {% if dossier.date_mandat_arret %}
+                                                {{ dossier.date_mandat_arret|date:"d/m/Y" }}
+                                            {% else %}
+                                                <span class="text-muted">Non spécifiée</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-check-circle text-primary me-2"></i>Date de confirmation
+                                        </div>
+                                        <div class="info-value">
+                                            {% if dossier.date_confirmation %}
+                                                {{ dossier.date_confirmation|date:"d/m/Y" }}
+                                            {% else %}
+                                                <span class="text-muted">Non spécifiée</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-paperclip text-primary me-2"></i>Preuve jointe
+                                        </div>
+                                        <div class="info-value">
+                                            {% if dossier.preuve_upload %}
+                                                <a href="{{ dossier.preuve_upload.url }}" target="_blank" class="btn btn-outline-primary btn-sm rounded-pill">
+                                                    <i class="fas fa-download me-1"></i>Télécharger / Voir
+                                                </a>
+                                            {% else %}
+                                                <span class="text-muted">Aucune</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Informations du prévenu -->
+                    <div class="col-lg-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-gradient-info text-white border-0 py-3">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-user me-2 fa-lg"></i>
+                                    <h5 class="mb-0 fw-bold">Informations du Prévenu</h5>
+                                </div>
+                            </div>
+                            <div class="card-body p-4">
+                                <!-- Photo du prévenu -->
+                                {% if dossier.prevenu.photo %}
+                                <div class="row mb-4">
+                                    <div class="col-12 text-center">
+                                        <div class="photo-container d-inline-block">
+                                            <img src="{{ dossier.prevenu.photo.url }}" 
+                                                 alt="Photo du prévenu" 
+                                                 class="prevenu-photo img-fluid" 
+                                                 onclick="showPhotoModal(this.src)"
+                                                 style="cursor: pointer;">
+                                        </div>
+                                        <p class="text-muted mt-2 mb-0">
+                                            <small><i class="fas fa-click me-1"></i>Cliquez sur la photo pour l'agrandir</small>
+                                        </p>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                
+                                <div class="info-grid">
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-id-card text-info me-2"></i>IDNN
+                                        </div>
+                                        <div class="info-value fw-bold">{{ dossier.prevenu.idnn }}</div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-user-circle text-info me-2"></i>Nom complet
+                                        </div>
+                                        <div class="info-value fw-semibold">
+                                            {{ dossier.prevenu.nom }} {{ dossier.prevenu.postnom }} {{ dossier.prevenu.prenom }}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-venus-mars text-info me-2"></i>Genre
+                                        </div>
+                                        <div class="info-value">{{ dossier.prevenu.get_genre_display }}</div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-birthday-cake text-info me-2"></i>Date de naissance
+                                        </div>
+                                        <div class="info-value">
+                                            {% if dossier.prevenu.date_naissance %}
+                                                {{ dossier.prevenu.date_naissance|date:"d/m/Y" }}
+                                            {% else %}
+                                                <span class="text-muted">Non spécifiée</span>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-map-marker-alt text-info me-2"></i>Lieu de naissance
+                                        </div>
+                                        <div class="info-value">{{ dossier.prevenu.lieu_naissance|default:"Non spécifié" }}</div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-briefcase text-info me-2"></i>Profession
+                                        </div>
+                                        <div class="info-value">{{ dossier.prevenu.profession|default:"Non spécifiée" }}</div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-heart text-info me-2"></i>État civil
+                                        </div>
+                                        <div class="info-value">{{ dossier.prevenu.get_etatcivile_display|default:"Non spécifié" }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Informations de contact -->
+                    <div class="col-lg-6">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-gradient-success text-white border-0 py-3">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-address-book me-2 fa-lg"></i>
+                                    <h5 class="mb-0 fw-bold">Informations de Contact</h5>
+                                </div>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="info-grid">
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-home text-success me-2"></i>Adresse
+                                        </div>
+                                        <div class="info-value">{{ dossier.prevenu.adresse|default:"Non spécifiée" }}</div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-hashtag text-success me-2"></i>Numéro de maison
+                                        </div>
+                                        <div class="info-value">{{ dossier.prevenu.numeromaison|default:"Non spécifié" }}</div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-road text-success me-2"></i>Avenue
+                                        </div>
+                                        <div class="info-value">{{ dossier.prevenu.avenue_historique|default:"Non spécifiée" }}</div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-phone text-success me-2"></i>Téléphone
+                                        </div>
+                                        <div class="info-value">{{ dossier.prevenu.telephone|default:"Non spécifié" }}</div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-envelope text-success me-2"></i>Email
+                                        </div>
+                                        <div class="info-value">{{ dossier.prevenu.email|default:"Non spécifié" }}</div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-map text-success me-2"></i>Province
+                                        </div>
+                                        <div class="info-value">{{ dossier.prevenu.province|default:"Non spécifiée" }}</div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-city text-success me-2"></i>Ville
+                                        </div>
+                                        <div class="info-value">{{ dossier.prevenu.ville|default:"Non spécifiée" }}</div>
+                                    </div>
+                                    
+                                    <div class="info-item">
+                                        <div class="info-label">
+                                            <i class="fas fa-building text-success me-2"></i>Commune
+                                        </div>
+                                        <div class="info-value">{{ dossier.prevenu.commune|default:"Non spécifiée" }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Informations familiales et physiques -->
+                    <div class="col-lg-6">
+                        <div class="row g-4">
+                            <!-- Informations des parents -->
+                            <div class="col-12">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-header bg-gradient-warning text-dark border-0 py-3">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-users me-2 fa-lg"></i>
+                                            <h5 class="mb-0 fw-bold">Informations des Parents</h5>
+                                        </div>
+                                    </div>
+                                    <div class="card-body p-4">
+                                        <div class="info-grid">
+                                            <div class="info-item">
+                                                <div class="info-label">
+                                                    <i class="fas fa-male text-warning me-2"></i>Nom du père
+                                                </div>
+                                                <div class="info-value">{{ dossier.prevenu.nompere|default:"Non spécifié" }}</div>
+                                            </div>
+                                            
+                                            <div class="info-item">
+                                                <div class="info-label">
+                                                    <i class="fas fa-female text-warning me-2"></i>Nom de la mère
+                                                </div>
+                                                <div class="info-value">{{ dossier.prevenu.nommere|default:"Non spécifié" }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Informations physiques -->
+                            <div class="col-12">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-header bg-gradient-danger text-white border-0 py-3">
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-user-md me-2 fa-lg"></i>
+                                            <h5 class="mb-0 fw-bold">Informations Physiques</h5>
+                                        </div>
+                                    </div>
+                                    <div class="card-body p-4">
+                                        <div class="info-grid">
+                                            <div class="info-item">
+                                                <div class="info-label">
+                                                    <i class="fas fa-tint text-danger me-2"></i>Groupe sanguin
+                                                </div>
+                                                <div class="info-value">{{ dossier.prevenu.get_groupesanguin_display|default:"Non spécifié" }}</div>
+                                            </div>
+                                            
+                                            <div class="info-item">
+                                                <div class="info-label">
+                                                    <i class="fas fa-ruler-vertical text-danger me-2"></i>Taille
+                                                </div>
+                                                <div class="info-value">
+                                                    {% if dossier.prevenu.taille %}
+                                                        {{ dossier.prevenu.taille }} cm
+                                                    {% else %}
+                                                        <span class="text-muted">Non spécifiée</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="info-item">
+                                                <div class="info-label">
+                                                    <i class="fas fa-weight text-danger me-2"></i>Poids
+                                                </div>
+                                                <div class="info-value">
+                                                    {% if dossier.prevenu.poids %}
+                                                        {{ dossier.prevenu.poids }} kg
+                                                    {% else %}
+                                                        <span class="text-muted">Non spécifié</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="info-item">
+                                                <div class="info-label">
+                                                    <i class="fas fa-palette text-danger me-2"></i>Couleur des cheveux
+                                                </div>
+                                                <div class="info-value">{{ dossier.prevenu.couleurcheveux|default:"Non spécifiée" }}</div>
+                                            </div>
+                                            
+                                            <div class="info-item">
+                                                <div class="info-label">
+                                                    <i class="fas fa-eye text-danger me-2"></i>Couleur des yeux
+                                                </div>
+                                                <div class="info-value">{{ dossier.prevenu.couleuryeux|default:"Non spécifiée" }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Témoins -->
+                    <div class="col-12">
+                        <div class="card border-0 shadow-sm">
+                            <div class="card-header bg-gradient-secondary text-white border-0 py-3">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-user-friends me-2 fa-lg"></i>
+                                    <h5 class="mb-0 fw-bold">Témoins</h5>
+                                </div>
+                            </div>
+                            <div class="card-body p-4">
+                                {% if dossier.temoins %}
+                                    <div class="row g-3">
+                                        {% for temoin in dossier.temoins.split %}
+                                        <div class="col-md-6">
+                                            <div class="temoin-item">
+                                                <i class="fas fa-user-check text-secondary me-2"></i>
+                                                <span>{{ temoin }}</span>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                {% else %}
+                                    <div class="text-center py-4">
+                                        <i class="fas fa-user-slash fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted mb-0">Aucun témoin spécifié</p>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description du dossier (séparée pour l'impression) -->
+            <div class="description-section">
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-gradient-primary text-white border-0 py-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-align-left me-2 fa-lg"></i>
+                                <h5 class="mb-0 fw-bold">Description du Dossier</h5>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="description-content">
+                                {{ dossier.description|linebreaks }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="col-12 actions-card">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-gradient-dark text-white border-0 py-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-cogs me-2 fa-lg"></i>
+                            <h5 class="mb-0 fw-bold">Actions Disponibles</h5>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="d-flex gap-3 flex-wrap">
+                            {% if not readonly and user.role == 'opj' and dossier.opj_createur == user and dossier.statut in 'nouveau,en_cours_opj,retourne_opj' %}
+                                <a href="{% url 'modifier_dossier' dossier.numerodossier %}" class="btn btn-warning btn-lg rounded-pill px-4">
+                                    <i class="fas fa-edit me-2"></i>Modifier le Dossier
+                                </a>
+                            {% endif %}
+                            
+                            <a href="{% url 'liste_dossiers_opj' %}" class="btn btn-outline-secondary btn-lg rounded-pill px-4">
+                                <i class="fas fa-arrow-left me-2"></i>Retour à la Liste
+                            </a>
+                            
+                            <button onclick="prepareForPrint()" class="btn btn-outline-primary btn-lg rounded-pill px-4">
+                                <i class="fas fa-print me-2"></i>Imprimer
+                            </button>
+                            
+                            <button onclick="exportToPDF()" class="btn btn-outline-success btn-lg rounded-pill px-4">
+                                <i class="fas fa-file-pdf me-2"></i>Exporter PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Styles pour l'en-tête officiel */
+.official-header {
+    background: linear-gradient(135deg, #0073e6 0%, #004080 100%);
+    color: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    text-align: center;
+}
+
+.drc-flag-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.drc-flag-img {
+    height: 80px;
+    width: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.3));
+}
+
+.official-titles h1 {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+}
+
+.official-titles h3 {
+    font-size: 1.2rem;
+    margin-bottom: 0.3rem;
+    font-weight: 600;
+}
+
+.official-titles h4 {
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.subtitle {
+    margin: 0;
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+/* Animation pour l'en-tête */
+.animate-fade-in {
+    animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Styles de base */
+.page-header {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.header-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.status-badge .badge {
+    border-radius: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+/* Cartes */
+.card {
+    border-radius: 15px;
+    transition: all 0.3s ease;
+    animation: fadeInUp 0.6s ease-out;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1) !important;
+}
+
+.card-header {
+    border-radius: 15px 15px 0 0 !important;
+}
+
+/* Grille d'informations */
+.info-grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.info-item {
+    padding: 1rem;
+    background: rgba(248, 249, 250, 0.8);
+    border-radius: 10px;
+    border-left: 4px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.info-item:hover {
+    background: rgba(102, 126, 234, 0.05);
+    border-left-color: #667eea;
+    transform: translateX(5px);
+}
+
+.info-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.info-value {
+    font-size: 1rem;
+    color: #333;
+    font-weight: 500;
+}
+
+/* Photo du prévenu */
+.photo-container {
+    position: relative;
+    display: inline-block;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+
+.photo-container:hover {
+    transform: scale(1.05);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+}
+
+.prevenu-photo {
+    max-width: 200px;
+    max-height: 250px;
+    width: auto;
+    height: auto;
+    object-fit: cover;
+    border-radius: 15px;
+    border: 3px solid #fff;
+    transition: all 0.3s ease;
+    display: block;
+}
+
+/* Assurer que l'image est visible */
+.prevenu-photo {
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Témoins */
+.temoin-item {
+    padding: 0.75rem 1rem;
+    background: rgba(248, 249, 250, 0.8);
+    border-radius: 8px;
+    border-left: 3px solid #6c757d;
+    transition: all 0.3s ease;
+}
+
+.temoin-item:hover {
+    background: rgba(102, 126, 234, 0.05);
+    border-left-color: #667eea;
+    transform: translateX(3px);
+}
+
+/* Alerte de retour */
+.alert-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 193, 7, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.motif-retour {
+    background: rgba(255, 193, 7, 0.05);
+    border-radius: 10px;
+    padding: 1rem;
+    border-left: 4px solid #ffc107;
+}
+
+/* Gradients */
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+.bg-gradient-info {
+    background: linear-gradient(135deg, #17a2b8 0%, #138496 100%) !important;
+}
+
+.bg-gradient-success {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+}
+
+.bg-gradient-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%) !important;
+}
+
+.bg-gradient-danger {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%) !important;
+}
+
+.bg-gradient-secondary {
+    background: linear-gradient(135deg, #6c757d 0%, #5a6268 100%) !important;
+}
+
+.bg-gradient-dark {
+    background: linear-gradient(135deg, #343a40 0%, #23272b 100%) !important;
+}
+
+/* Boutons */
+.btn {
+    border-radius: 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+}
+
+.btn-lg {
+    padding: 0.75rem 2rem;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .official-header {
+        padding: 1rem;
+    }
+    
+    .drc-flag-img {
+        height: 60px;
+    }
+    
+    .official-titles h1 {
+        font-size: 1.2rem;
+    }
+    
+    .official-titles h3 {
+        font-size: 1rem;
+    }
+    
+    .official-titles h4 {
+        font-size: 0.9rem;
+    }
+    
+    .page-header {
+        padding: 1.5rem;
+        text-align: center;
+    }
+    
+    .header-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 1rem;
+    }
+    
+    .info-grid {
+        gap: 1rem;
+    }
+    
+    .info-item {
+        padding: 0.75rem;
+    }
+    
+    .prevenu-photo {
+        width: 120px;
+        height: 120px;
+    }
+    
+    .btn-lg {
+        padding: 0.5rem 1.5rem;
+        font-size: 0.9rem;
+    }
+    
+    .d-flex.gap-3 {
+        flex-direction: column;
+    }
+    
+    .d-flex.gap-3 .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .container-fluid {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    
+    .drc-flag-container {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .page-header h1 {
+        font-size: 1.5rem;
+    }
+    
+    .card-body {
+        padding: 1.5rem !important;
+    }
+    
+    .info-label {
+        font-size: 0.8rem;
+    }
+    
+    .info-value {
+        font-size: 0.9rem;
+    }
+}
+
+/* Styles d'impression */
+@media print {
+    /* Masquer les éléments inutiles */
+    .btn, .card-header i, .header-icon, 
+    .status-badge, .photo-container small,
+    .alert-icon, .card:hover::before,
+    .close-btn, .photo-modal,
+    .actions-card {
+        display: none !important;
+    }
+
+    /* Afficher l'en-tête officiel */
+    .official-header {
+        display: block !important;
+        background: none !important;
+        color: #000 !important;
+        padding: 0 !important;
+        margin-bottom: 15px !important;
+        border-bottom: 2px solid #000 !important;
+    }
+    
+    .drc-flag-img {
+        filter: none !important;
+        height: 60px !important;
+    }
+    
+    .official-titles h1 {
+        font-size: 16px !important;
+        color: #000 !important;
+        text-shadow: none !important;
+    }
+    
+    .official-titles h3, .official-titles h4 {
+        font-size: 14px !important;
+        color: #000 !important;
+    }
+
+    /* Réinitialisation des styles */
+    body {
+        padding: 0;
+        margin: 0;
+        font-size: 11px;
+        color: #000;
+        background: #fff;
+        line-height: 1.3;
+    }
+
+    .container-fluid {
+        padding: 0;
+    }
+
+    /* Groupe d'impression */
+    .print-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        page-break-inside: avoid;
+        margin-bottom: 15px;
+    }
+
+    .print-group .card {
+        margin-bottom: 8px;
+        break-inside: avoid;
+    }
+
+    .print-group .col-lg-6 {
+        width: 100%;
+    }
+
+    /* Cartes */
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #000 !important;
+        border-radius: 5px !important;
+        margin-bottom: 8px;
+        page-break-inside: avoid;
+    }
+
+    .card-header {
+        background: #f0f0f0 !important;
+        color: #000 !important;
+        padding: 6px 10px !important;
+        border-radius: 5px 5px 0 0 !important;
+        font-size: 12px;
+    }
+
+    .card-header h5 {
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .card-body {
+        padding: 8px !important;
+    }
+
+    /* Grille d'informations */
+    .info-grid {
+        gap: 5px;
+    }
+
+    .info-item {
+        padding: 4px 0;
+        margin-bottom: 2px;
+        background: none !important;
+        border: none !important;
+        border-bottom: 1px solid #ddd !important;
+    }
+
+    .info-label {
+        font-size: 9px;
+        margin-bottom: 2px;
+    }
+
+    .info-value {
+        font-size: 10px;
+    }
+
+    /* Photo du prévenu */
+    .prevenu-photo {
+        max-width: 80px !important;
+        max-height: 100px !important;
+        margin: 0 auto;
+        display: block;
+    }
+
+    /* Description (sur nouvelle page) */
+    .description-section {
+        page-break-before: always;
+        margin-top: 20px;
+    }
+
+    .description-content {
+        font-size: 10px;
+        padding: 10px !important;
+        border: 1px solid #000;
+        border-radius: 5px;
+        background: #fff;
+    }
+
+    /* Pied de page */
+    @page {
+        margin: 1cm;
+        @bottom-right {
+            content: "Page " counter(page);
+            font-size: 10px;
+        }
+    }
+}
+
+/* Effet de brillance */
+.card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.5s;
+    z-index: 1;
+    border-radius: 15px;
+}
+
+.card:hover::before {
+    left: 100%;
+}
+
+.card-body {
+    position: relative;
+    z-index: 2;
+}
+
+/* Styles pour la description */
+.description-content {
+    background: rgba(248, 249, 250, 0.8);
+    border-radius: 10px;
+    padding: 1.5rem;
+    border-left: 4px solid #667eea;
+    line-height: 1.6;
+    font-size: 1rem;
+}
+
+/* Modal pour la photo */
+.photo-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.photo-modal.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.photo-modal img {
+    max-width: 90%;
+    max-height: 90%;
+    border-radius: 10px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.photo-modal .close-btn {
+    position: absolute;
+    top: 20px;
+    right: 30px;
+    color: white;
+    font-size: 40px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.photo-modal .close-btn:hover {
+    transform: scale(1.1);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Animation d'apparition progressive des cartes
+    const cards = document.querySelectorAll('.card');
+    cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+    });
+
+    // Fonction pour afficher la photo en grand
+    window.showPhotoModal = function(src) {
+        if (!src) {
+            console.error('Aucune source d\'image fournie');
+            return;
+        }
+        
+        const modal = document.createElement('div');
+        modal.className = 'photo-modal';
+        modal.innerHTML = `
+            <span class="close-btn" onclick="closePhotoModal(this.parentElement)">&times;</span>
+            <img src="${src}" alt="Photo du prévenu" style="max-width: 90%; max-height: 90%; object-fit: contain;">
+        `;
+        document.body.appendChild(modal);
+        
+        // Afficher la modal avec animation
+        setTimeout(() => {
+            modal.classList.add('show');
+        }, 10);
+        
+        // Fermer en cliquant sur le fond
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closePhotoModal(modal);
+            }
+        });
+        
+        // Fermer avec Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closePhotoModal(modal);
+            }
+        });
+    };
+    
+    // Fonction pour fermer la modal photo
+    window.closePhotoModal = function(modal) {
+        modal.classList.remove('show');
+        setTimeout(() => {
+            if (modal.parentElement) {
+                document.body.removeChild(modal);
+            }
+        }, 300);
+    };
+
+    // Fonction de préparation pour l'impression
+    window.prepareForPrint = function() {
+        // Réorganiser les informations physiques
+        const physicalInfo = document.querySelector('.card-header:has(i.fa-user-md)')
+            .closest('.card');
+        physicalInfo.classList.add('col-lg-6');
+        
+        // Déplacer les informations physiques dans le groupe d'impression
+        document.querySelector('.print-group').appendChild(physicalInfo);
+        
+        // Masquer les éléments inutiles
+        document.querySelectorAll('.btn, .actions-card').forEach(el => {
+            el.style.display = 'none';
+        });
+        
+        // Ajuster les styles d'impression
+        document.body.classList.add('printing');
+        window.print();
+        setTimeout(() => {
+            document.body.classList.remove('printing');
+            physicalInfo.classList.remove('col-lg-6');
+            document.querySelector('.col-lg-6:last-child').appendChild(physicalInfo);
+        }, 500);
+    };
+
+    // Fonction d'export PDF (placeholder)
+    window.exportToPDF = function() {
+        prepareForPrint();
+    };
+
+    // Gestion des erreurs d'image
+    const images = document.querySelectorAll('.prevenu-photo');
+    images.forEach((img, index) => {
+        img.addEventListener('load', function() {
+            console.log(`Image ${index + 1} chargée avec succès`);
+            this.style.opacity = '1';
+        });
+        
+        img.addEventListener('error', function() {
+            console.error(`Erreur de chargement de l'image ${index + 1}:`, this.src);
+            this.style.display = 'none';
+            // Afficher un placeholder
+            const placeholder = document.createElement('div');
+            placeholder.className = 'photo-placeholder';
+            placeholder.innerHTML = '<i class="fas fa-user fa-3x text-muted"></i><p class="mt-2 text-muted">Photo non disponible</p>';
+            placeholder.style.cssText = 'width: 200px; height: 250px; border: 2px dashed #ccc; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 15px; background: #f8f9fa;';
+            this.parentNode.replaceChild(placeholder, this);
+        });
+    });
+});
+</script>
+{% endblock %}

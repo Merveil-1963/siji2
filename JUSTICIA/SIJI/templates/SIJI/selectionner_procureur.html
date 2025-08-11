@@ -1,0 +1,60 @@
+{% extends 'SIJI/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Sélectionner un Procureur</h2>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card mt-4">
+        <div class="card-header">
+            <h4>Détails du Dossier : {{ dossier.numerodossier }}</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Prévisions :</strong> {{ dossier.previsions }}</p>
+                    <p><strong>Description :</strong> {{ dossier.description }}</p>
+                    <p><strong>Date de création :</strong> {{ dossier.datecreation|date:"d/m/Y" }}</p>
+                    <p><strong>Prévenu :</strong> {{ dossier.prevenu.get_full_name|default:dossier.prevenu.idnn }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>OPJ Créateur :</strong> {{ dossier.opj_createur.get_full_name|default:"N/A" }}</p>
+                    <p><strong>Statut actuel :</strong> {{ dossier.get_statut_display }}</p>
+                    <p><strong>Parquet :</strong> {{ dossier.parquet.nom|default:"N/A" }}</p>
+                </div>
+            </div>
+            
+            <hr>
+            
+            <div class="alert alert-info">
+                <h5>Plusieurs procureurs disponibles</h5>
+                <p>Il y a plusieurs procureurs dans votre parquet. Veuillez sélectionner celui à qui vous souhaitez transmettre ce dossier.</p>
+            </div>
+            
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="procureur" class="form-label">Sélectionner un Procureur :</label>
+                    <select class="form-select" id="procureur" name="procureur" required>
+                        <option value="" selected disabled>--- Sélectionner un Procureur ---</option>
+                        {% for procureur in procureurs %}
+                            <option value="{{ procureur.id }}">{{ procureur.get_full_name|default:procureur.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-success">Confirmer la transmission</button>
+                <a href="{% url 'dashboard_chef_division' %}" class="btn btn-secondary">Annuler</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,126 @@
+{% extends 'SIJI/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Détails du Dossier</h2>
+    
+    <!-- Informations du dossier -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Informations du Dossier</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Numéro du dossier:</strong> {{ dossier.numerodossier }}</p>
+                    <p><strong>Titre:</strong> {{ dossier.previsions }}</p>
+                    <p><strong>Description:</strong> {{ dossier.description }}</p>
+                    <p><strong>Centre de Police:</strong> {{ dossier.centre_police }}</p>
+                    <p><strong>Statut:</strong> {{ dossier.get_statut_display }}</p>
+                    <p><strong>Date de création:</strong> {{ dossier.datecreation|date:"d/m/Y" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Plaignant:</strong> {{ dossier.plaignant }}</p>
+                    <p><strong>Date d'arrestation:</strong> {{ dossier.date_arrestation|date:"d/m/Y"|default:"Non spécifiée" }}</p>
+                    <p><strong>Date du mandat d'arrêt:</strong> {{ dossier.date_mandat_arret|date:"d/m/Y"|default:"Non spécifiée" }}</p>
+                    <p><strong>Date de confirmation:</strong> {{ dossier.date_confirmation|date:"d/m/Y"|default:"Non spécifiée" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informations du prévenu -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Informations du Prévenu</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>IDNN:</strong> {{ dossier.prevenu.idnn }}</p>
+                    <p><strong>Nom complet:</strong> {{ dossier.prevenu.nom }} {{ dossier.prevenu.postnom }} {{ dossier.prevenu.prenom }}</p>
+                    <p><strong>Genre:</strong> {{ dossier.prevenu.get_genre_display }}</p>
+                    <p><strong>Date de naissance:</strong> {{ dossier.prevenu.date_naissance|date:"d/m/Y"|default:"Non spécifiée" }}</p>
+                    <p><strong>Lieu de naissance:</strong> {{ dossier.prevenu.lieu_naissance|default:"Non spécifié" }}</p>
+                    <p><strong>Profession:</strong> {{ dossier.prevenu.profession|default:"Non spécifiée" }}</p>
+                    <p><strong>État civil:</strong> {{ dossier.prevenu.get_etatcivile_display|default:"Non spécifié" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Adresse:</strong> {{ dossier.prevenu.adresse|default:"Non spécifiée" }}</p>
+                    <p><strong>Numéro de maison:</strong> {{ dossier.prevenu.numeromaison|default:"Non spécifié" }}</p>
+                    <p><strong>Avenue:</strong> {{ dossier.prevenu.avenue_historique|default:"Non spécifiée" }}</p>
+                    <p><strong>Téléphone:</strong> {{ dossier.prevenu.telephone|default:"Non spécifié" }}</p>
+                    <p><strong>Email:</strong> {{ dossier.prevenu.email|default:"Non spécifié" }}</p>
+                    <p><strong>Province:</strong> {{ dossier.prevenu.province|default:"Non spécifiée" }}</p>
+                    <p><strong>Ville:</strong> {{ dossier.prevenu.ville|default:"Non spécifiée" }}</p>
+                    <p><strong>Commune:</strong> {{ dossier.prevenu.commune|default:"Non spécifiée" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informations des parents -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Informations des Parents</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Nom du père:</strong> {{ dossier.prevenu.nompere|default:"Non spécifié" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Nom de la mère:</strong> {{ dossier.prevenu.nommere|default:"Non spécifié" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informations physiques -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Informations Physiques</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Groupe sanguin:</strong> {{ dossier.prevenu.get_groupesanguin_display|default:"Non spécifié" }}</p>
+                    <p><strong>Taille:</strong> {{ dossier.prevenu.taille|default:"Non spécifiée" }} cm</p>
+                    <p><strong>Poids:</strong> {{ dossier.prevenu.poids|default:"Non spécifié" }} kg</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Couleur des cheveux:</strong> {{ dossier.prevenu.couleurcheveux|default:"Non spécifiée" }}</p>
+                    <p><strong>Couleur des yeux:</strong> {{ dossier.prevenu.couleuryeux|default:"Non spécifiée" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Témoins -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Témoins</h4>
+        </div>
+        <div class="card-body">
+            <ul class="list-group">
+                {% for temoin in dossier.temoins.split %}
+                    <li class="list-group-item">{{ temoin }}</li>
+                {% empty %}
+                    <li class="list-group-item">Aucun témoin spécifié</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4>Actions</h4>
+        </div>
+        <div class="card-body">
+            <a href="{% url 'modifier_dossier' dossier.numerodossier %}" class="btn btn-primary">Modifier</a>
+            <a href="{% url 'liste_dossiers_opj' %}" class="btn btn-secondary">Retour à la liste</a>
+        </div>
+    </div>
+</div>
+{% endblock %} 

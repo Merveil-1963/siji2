@@ -1,0 +1,86 @@
+{% extends 'SIJI/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Agent de Police{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h2 class="mt-4">Dashboard Agent de Police</h2>
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">Actions Rapides</h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <a href="{% url 'creer_dossier' %}" class="btn btn-primary btn-block">
+                                <i class="fas fa-folder-plus"></i> Créer Dossier
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'rechercher_dossier' %}" class="btn btn-info btn-block">
+                                <i class="fas fa-search"></i> Rechercher Dossier
+                            </a>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="{% url 'statistiques' %}" class="btn btn-success btn-block">
+                                <i class="fas fa-chart-bar"></i> Statistiques
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulaire de recherche de casier par IDNN -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-id-card"></i> Recherche de Casier par IDNN
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'recherche_casier_idnn_police' %}">
+                        {% csrf_token %}
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="fas fa-search"></i>
+                                    </span>
+                                    <input type="text" name="idnn" class="form-control" placeholder="Entrez l'IDNN de la personne" required>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-search"></i> Rechercher
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Liens rapides pour les casiers -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-folder-open"></i> Consultation des Casiers
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <a href="{% url 'consulter_casier_police' %}" class="btn btn-info btn-lg w-100 mb-3">
+                                <i class="fas fa-folder-open"></i> Consulter tous les casiers
+                        </a>
+                    </div>
+                        <div class="col-md-6">
+                            <a href="{% url 'recherche_casier_idnn_police' %}" class="btn btn-primary btn-lg w-100 mb-3">
+                                <i class="fas fa-search"></i> Recherche avancée par IDNN
+                        </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

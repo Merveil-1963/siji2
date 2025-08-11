@@ -1,0 +1,528 @@
+{% extends 'SIJI/base.html' %}
+
+{% block content %}
+<div class="container-fluid px-4 py-5">
+    <div class="row">
+        <div class="col-12">
+            <!-- En-tête avec titre et statistiques -->
+            <div class="page-header mb-5">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="header-icon bg-gradient-warning me-3">
+                                <i class="fas fa-exchange-alt fa-2x text-white"></i>
+                            </div>
+                            <div>
+                                <h1 class="mb-0 fw-bold text-dark">Fardes Retournées par le Procureur</h1>
+                                <p class="text-muted mb-0">Liste des fardes nécessitant une nouvelle instruction</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <div class="stats-card">
+                            <div class="d-flex justify-content-around">
+                                <div class="stat-item">
+                                    <div class="stat-number">{{ fardes_retournees_procureur|length }}</div>
+                                    <div class="stat-label">À corriger</div>
+                                </div>
+                                <div class="stat-divider"></div>
+                                <div class="stat-item">
+                                    <div class="stat-number text-success">{{ fardes_clos|length }}</div>
+                                    <div class="stat-label">Terminées</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        <i class="fas fa-{% if message.tags == 'success' %}check-circle{% else %}exclamation-circle{% endif %} me-2"></i>
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Section Fardes Retournées -->
+            {% if fardes_retournees_procureur %}
+                <div class="card border-0 shadow-sm mb-5">
+                    <div class="card-header bg-white border-0 py-3">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <h5 class="mb-0 fw-bold text-dark">
+                                <i class="fas fa-exclamation-triangle me-2 text-warning"></i>
+                                Fardes Retournées
+                            </h5>
+                            <div class="d-flex gap-2">
+                                <div class="search-box">
+                                    <i class="fas fa-search search-icon"></i>
+                                    <input type="text" class="form-control" id="searchRetourInput" placeholder="Rechercher une farde...">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="border-0 py-3">N° Farde</th>
+                                        <th class="border-0 py-3">Dossier lié</th>
+                                        <th class="border-0 py-3">Date Retour</th>
+                                        <th class="border-0 py-3">Note du Procureur</th>
+                                        <th class="border-0 py-3">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in fardes_retournees_procureur %}
+                                    <tr class="farde-row border-bottom">
+                                        <td class="py-3">
+                                            <div class="d-flex align-items-center">
+                                                <div class="dossier-icon me-2" style="background: rgba(255, 193, 7, 0.1);">
+                                                    <i class="fas fa-folder-open text-warning"></i>
+                                                </div>
+                                                <div>
+                                                    <span class="fw-semibold">{{ item.farde.numero_farde }}</span>
+                                                    <br>
+                                                    <small class="text-muted">{{ item.farde.get_type_farde_display }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-3">
+                                            <a href="{% url 'detail_dossier_magistrat' item.dossier.numerodossier %}" class="text-primary">
+                                                {{ item.dossier.numerodossier }}
+                                            </a>
+                                            <br>
+                                            <small class="text-muted">{{ item.dossier.titre|truncatechars:40 }}</small>
+                                        </td>
+                                        <td class="py-3">
+                                            {{ item.farde.date_retour_procureur|date:"d/m/Y H:i" }}
+                                            <br>
+                                            <small class="text-muted">Par {{ item.farde.procureur_qui_retourne.get_full_name|default:item.farde.procureur_qui_retourne.username }}</small>
+                                        </td>
+                                        <td class="py-3">
+                                            <div class="note-preview">
+                                                {{ item.farde.note_procureur|truncatechars:100|linebreaks }}
+                                                {% if item.farde.note_procureur|length > 100 %}
+                                                    <a href="#" class="text-primary see-more" data-note="{{ item.farde.note_procureur }}">Voir plus</a>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td class="py-3">
+                                            <a href="{% url 'instruire_farde' item.farde.id %}" 
+                                               class="btn btn-warning btn-sm rounded-pill">
+                                                <i class="fas fa-edit me-1"></i>Reprendre
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="empty-state text-center py-5">
+                    <div class="empty-icon mb-4">
+                        <i class="fas fa-check-circle fa-5x text-success opacity-50"></i>
+                    </div>
+                    <h3 class="text-muted mb-3">Aucune farde retournée</h3>
+                    <p class="text-muted mb-4">Toutes les fardes sont à jour et ne nécessitent pas de correction.</p>
+                </div>
+            {% endif %}
+
+            <!-- Section Fardes Terminées -->
+            <div class="card border-0 shadow-sm mt-5">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <h5 class="mb-0 fw-bold text-dark">
+                            <i class="fas fa-archive me-2 text-secondary"></i>
+                            Fardes Terminées
+                        </h5>
+                        <div class="d-flex gap-2">
+                            <div class="search-box">
+                                <i class="fas fa-search search-icon"></i>
+                                <input type="text" class="form-control" id="searchClosInput" placeholder="Rechercher une farde...">
+                            </div>
+                            <button class="btn btn-outline-secondary btn-sm" id="toggleArchives">
+                                <i class="fas fa-eye-slash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    {% if fardes_clos %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0" id="archivesTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="border-0 py-3">N° Farde</th>
+                                        <th class="border-0 py-3">Dossier lié</th>
+                                        <th class="border-0 py-3">Statut Final</th>
+                                        <th class="border-0 py-3">Date Fermeture</th>
+                                        <th class="border-0 py-3">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in fardes_clos %}
+                                    <tr class="farde-row border-bottom">
+                                        <td class="py-3">
+                                            <div class="d-flex align-items-center">
+                                                <div class="dossier-icon me-2" style="background: rgba(108, 117, 125, 0.1);">
+                                                    <i class="fas fa-archive text-secondary"></i>
+                                                </div>
+                                                <div>
+                                                    <span class="fw-semibold">{{ item.farde.numero_farde }}</span>
+                                                    <br>
+                                                    <small class="text-muted">{{ item.farde.get_type_farde_display }}</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="py-3">
+                                            <a href="{% url 'detail_dossier_magistrat' item.dossier.numerodossier %}" class="text-primary">
+                                                {{ item.dossier.numerodossier }}
+                                            </a>
+                                            <br>
+                                            <small class="text-muted">{{ item.dossier.titre|truncatechars:40 }}</small>
+                                        </td>
+                                        <td class="py-3">
+                                            {% if item.farde.statut_farde == 'CONDAMNATION_ENREGISTREE' %}
+                                                <span class="badge bg-danger rounded-pill">
+                                                    <i class="fas fa-gavel me-1"></i>Condamné
+                                                </span>
+                                            {% elif item.farde.statut_farde == 'AFFAIRE_CLOSE' %}
+                                                <span class="badge bg-warning rounded-pill">
+                                                    <i class="fas fa-lock me-1"></i>Affaire Close
+                                                </span>
+                                            {% elif item.farde.statut_farde == 'clos_farde' %}
+                                                <span class="badge bg-secondary rounded-pill">
+                                                    <i class="fas fa-box me-1"></i>clos-parquet
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-info rounded-pill">
+                                                    <i class="fas fa-info-circle me-1"></i>{{ item.farde.get_statut_farde_display }}
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="py-3">
+                                            {{ item.farde.date_fermeture|date:"d/m/Y"|default:"-" }}
+                                        </td>
+                                        <td class="py-3">
+                                            <a href="{% url 'detail_farde_et_dossier' item.farde.id %}" 
+                                               class="btn btn-outline-secondary btn-sm rounded-pill">
+                                                <i class="fas fa-eye me-1"></i>Consulter
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state text-center py-5">
+                            <div class="empty-icon mb-4">
+                                <i class="fas fa-inbox fa-5x text-secondary opacity-50"></i>
+                            </div>
+                            <h3 class="text-muted mb-3">Aucune farde terminée</h3>
+                            <p class="text-muted mb-4">Aucune farde n'a été clôturée pour le moment.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Bouton de retour -->
+            <div class="text-center mt-4">
+                <a href="{% url 'dashboard_magistrat' %}" class="btn btn-secondary btn-lg rounded-pill px-4">
+                    <i class="fas fa-arrow-left me-2"></i> Retour au tableau de bord
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour afficher la note complète -->
+<div class="modal fade" id="noteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-warning text-white">
+                <h5 class="modal-title">Note Complète du Procureur</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="fullNoteContent">
+                <!-- Contenu dynamique -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Styles spécifiques pour cette page */
+.header-icon.bg-gradient-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%) !important;
+}
+
+.dossier-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+}
+
+.page-header {
+    background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.stats-card {
+    background: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+.stat-item {
+    text-align: center;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #333;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-divider {
+    width: 1px;
+    height: 40px;
+    background: #e9ecef;
+}
+
+.search-box {
+    position: relative;
+    flex: 1;
+    max-width: 300px;
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #666;
+    z-index: 2;
+}
+
+.search-box input {
+    padding-left: 40px;
+    border-radius: 25px;
+    border: 2px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.search-box input:focus {
+    border-color: #ffc107;
+    box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(255, 193, 7, 0.05);
+    transform: translateX(5px);
+    transition: all 0.3s ease;
+}
+
+.note-preview {
+    max-height: 100px;
+    overflow: hidden;
+    position: relative;
+}
+
+.note-preview::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,1));
+}
+
+.see-more {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    z-index: 1;
+    background: white;
+    padding-left: 5px;
+}
+
+.empty-state {
+    padding: 4rem 2rem;
+}
+
+.empty-icon {
+    opacity: 0.3;
+}
+
+.badge.rounded-pill {
+    padding: 0.5em 0.8em;
+}
+
+.btn-rounded-pill {
+    border-radius: 50px;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card, .farde-row {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        padding: 1.5rem;
+        text-align: center;
+    }
+    
+    .header-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 1rem;
+    }
+    
+    .stats-card {
+        margin-top: 1rem;
+    }
+    
+    .search-box {
+        max-width: 100%;
+        margin-top: 1rem;
+    }
+    
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .container-fluid {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    
+    .page-header h1 {
+        font-size: 1.5rem;
+    }
+    
+    .stat-number {
+        font-size: 1.5rem;
+    }
+    
+    .empty-state {
+        padding: 2rem 1rem;
+    }
+    
+    .empty-icon i {
+        font-size: 3rem !important;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Recherche en temps réel pour les fardes retournées
+    const searchRetourInput = document.getElementById('searchRetourInput');
+    if (searchRetourInput) {
+        searchRetourInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const rows = document.querySelectorAll('.farde-row');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    }
+
+    // Recherche en temps réel pour les fardes terminées
+    const searchClosInput = document.getElementById('searchClosInput');
+    if (searchClosInput) {
+        searchClosInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const rows = document.querySelectorAll('#archivesTable .farde-row');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    }
+
+    // Toggle pour afficher/masquer les archives
+    const toggleArchives = document.getElementById('toggleArchives');
+    if (toggleArchives) {
+        toggleArchives.addEventListener('click', function() {
+            const archivesTable = document.getElementById('archivesTable');
+            if (archivesTable.style.display === 'none') {
+                archivesTable.style.display = '';
+                this.innerHTML = '<i class="fas fa-eye-slash"></i>';
+            } else {
+                archivesTable.style.display = 'none';
+                this.innerHTML = '<i class="fas fa-eye"></i>';
+            }
+        });
+    }
+
+    // Modal pour afficher la note complète
+    const seeMoreLinks = document.querySelectorAll('.see-more');
+    const fullNoteContent = document.getElementById('fullNoteContent');
+    const noteModal = new bootstrap.Modal(document.getElementById('noteModal'));
+    
+    seeMoreLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            fullNoteContent.innerHTML = this.dataset.note;
+            noteModal.show();
+        });
+    });
+
+    // Animation d'apparition progressive
+    const animatedElements = document.querySelectorAll('.card, .farde-row');
+    animatedElements.forEach((element, index) => {
+        element.style.animationDelay = `${index * 0.1}s`;
+    });
+});
+</script>
+{% endblock %}

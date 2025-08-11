@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+{% load static humanize %}
+{% include 'messages.html' %}
+
+{% block title %}Tableau de Bord - {{ user.first_name }}{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --fb-blue: #1877f2;
+        --fb-hover-blue: #166fe5;
+        --fb-gray: #f0f2f5;
+        --fb-border: #dddfe2;
+    }
+    
+    .fb-primary-bg { background-color: var(--fb-blue); }
+    .fb-primary-text { color: var(--fb-blue); }
+    .fb-border { border: 1px solid var(--fb-border); }
+    
+    .story-item {
+        width: 110px;
+        height: 200px;
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+        flex-shrink: 0;
+    }
+    
+    .post-actions .btn:hover {
+        background: var(--fb-gray);
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Barre supérieure style Facebook -->
+    <div class="row border-bottom bg-white fixed-top" style="height: 56px; z-index: 1000;">
+        <div class="col-12 d-flex align-items-center">
+            <a href="/" class="ms-3">
+                <i class="fab fa-facebook fs-1 text-primary"></i>
+            </a>
+            
+            <!-- Barre de recherche -->
+            <div class="ms-3 flex-grow-1" style="max-width: 500px;">
+                <input type="text" class="form-control rounded-pill bg-light border-0" 
+                       placeholder="Rechercher sur SocialApp">
+            </div>
+            
+            <!-- Icônes navigation -->
+            <div class="d-flex gap-4 mx-4">
+                <a href="{% url 'dashboard' %}" class="text-dark">
+                    <i class="fas fa-home fs-4"></i>
+                </a>
+                <a href="{% url 'user_search' %}" class="text-dark">
+                    <i class="fas fa-user-friends fs-4"></i>
+                </a>
+                <a href="{% url 'private_messages' %}" class="text-dark">
+                    <i class="fas fa-comment-dots fs-4"></i>
+                </a>
+            </div>
+            
+            <!-- Menu profil -->
+            <div class="dropdown me-3">
+                <a href="#" class="text-decoration-none" data-bs-toggle="dropdown">
+                    <img src="{{ user.profile_picture.url|default:'static/images/default_profile_picture.png' }}" 
+                         class="rounded-circle" width="40" height="40">
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="{% url 'view_profile' user.email %}">
+                        <i class="fas fa-user me-2"></i>Mon profil
+                    </a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{% url 'logout' %}">
+                        <i class="fas fa-sign-out-alt me-2"></i>Déconnexion
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="row pt-5 mt-3">
+        <!-- Colonne gauche - Raccourcis -->
+        <div class="col-lg-3 ps-4 d-none d-lg-block">
+            <div class="sticky-top pt-3">
+                <a href="{% url 'view_profile' user.email %}" class="text-decoration-none text-dark d-flex align-items-center mb-3">
+                    <img src="{{ user.profile_picture.url|default:'static/images/default_profile_picture.png' }}" 
+                         class="rounded-circle me-2" width="36" height="36">
+                    <span>{{ user.first_name }} {{ user.last_name }}</span>
+                </a>
+                <a href="{% url 'user_search' %}" class="btn btn-light w-100 text-start mb-2">
+                    <i class="fas fa-user-friends me-2"></i>Trouver des amis
+                </a>
+                <a href="{% url 'private_messages' %}" class="btn btn-light w-100 text-start">
+                    <i class="fas fa-comments me-2"></i>Messagerie
+                </a>
+            </div>
+        </div>
+
+        <!-- Colonne centrale - Actualités -->
+        <div class="col-lg-6 px-4">
+            <!-- Création de publication -->
+            <div class="card rounded-3 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <img src="{{ user.profile_picture.url|default:'static/images/default_profile_picture.png' }}" 
+                             class="rounded-circle me-3" width="40" height="40">
+                        <a href="{% url 'create_post' %}" 
+                           class="btn btn-light flex-grow-1 text-start text-muted"
+                           style="border-radius: 20px;">
+                            Quoi de neuf, {{ user.first_name }} ?
+                        </a>
+                    </div>
+                    <hr class="my-2">
+                    <div class="d-flex justify-content-evenly">
+                        <a href="{% url 'create_story' %}" class="btn btn-light">
+                            <i class="fas fa-camera text-danger me-2"></i>Story
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stories -->
+            <div class="d-flex mb-4 gap-2 pb-2" style="overflow-x: auto;">
+                {% for story in stories %}
+                <div class="story-item bg-secondary position-relative">
+                    <a href="{% url 'view_story' story.id %}" class="text-white text-decoration-none h-100 w-100">
+                        {% if story.content.url|lower|slice:"-4:" == ".mp4" %}
+                        <video class="h-100 w-100 object-fit-cover">
+                            <source src="{{ story.content.url }}" type="video/mp4">
+                        </video>
+                        {% else %}
+                        <img src="{{ story.content.url }}" 
+                             class="h-100 w-100 object-fit-cover">
+                        {% endif %}
+                        <div class="position-absolute bottom-0 start-0 p-2">
+                            <small class="text-white">{{ story.user.first_name }}</small>
+                        </div>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Liste des publications -->
+            {% for post in posts %}
+            <div class="card rounded-3 shadow-sm mb-4">
+                <div class="card-body">
+                    <!-- En-tête publication -->
+                    <div class="d-flex align-items-center mb-3">
+                        <a href="{% url 'view_profile' post.author.email %}">
+                            <img src="{{ post.author.profile_picture.url|default:'static/images/default_profile_picture.png' }}" 
+                                 class="rounded-circle me-3" width="40" height="40">
+                        </a>
+                        <div>
+                            <h6 class="mb-0 fw-bold">{{ post.author.first_name }} {{ post.author.last_name }}</h6>
+                            <small class="text-muted">{{ post.created_at|naturaltime }}</small>
+                        </div>
+                    </div>
+
+                    <!-- Contenu -->
+                    <p class="mb-3">{{ post.content|linebreaksbr }}</p>
+                    {% if post.image %}
+                    <img src="{{ post.image.url }}" class="img-fluid rounded-3 mb-3">
+                    {% endif %}
+
+                    <!-- Interactions -->
+                    <div class="post-actions">
+                        <form method="POST" action="{% url 'like_post' post.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-link text-muted text-decoration-none">
+                                <i class="fas fa-thumbs-up me-1 {% if user in post.likes.all %}text-primary{% endif %}"></i>
+                                <span class="likes-count">{{ post.likes.count }}</span>
+                            </button>
+                        </form>
+                        
+                        <button class="btn btn-link text-muted text-decoration-none" 
+                                data-bs-toggle="collapse" 
+                                data-bs-target="#comments-{{ post.id }}">
+                            <i class="fas fa-comment me-1"></i>
+                            {{ post.comment_set.count }}
+                        </button>
+                    </div>
+
+                    <!-- Commentaires -->
+                    <div class="collapse mt-3" id="comments-{{ post.id }}">
+                        <div class="border-top pt-3">
+                            {% for comment in post.comment_set.all %}
+                            <div class="d-flex mb-3">
+                                <img src="{{ comment.author.profile_picture.url|default:'static/images/default_profile_picture.png' }}" 
+                                     class="rounded-circle me-2" width="32" height="32">
+                                <div class="bg-light rounded-3 p-2">
+                                    <strong>{{ comment.author.first_name }}</strong>
+                                    <p class="mb-0">{{ comment.content }}</p>
+                                    <small class="text-muted">{{ comment.created_at|naturaltime }}</small>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            <form method="POST" action="{% url 'add_comment' post.id %}">
+                                {% csrf_token %}
+                                <div class="input-group">
+                                    <input type="text" 
+                                           name="content" 
+                                           class="form-control rounded-pill" 
+                                           placeholder="Écrire un commentaire...">
+                                    <button type="submit" class="btn btn-primary rounded-pill ms-2">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Colonne droite - Contacts -->
+        <div class="col-lg-3 pe-4 d-none d-lg-block">
+            <div class="sticky-top pt-3">
+                <div class="card rounded-3 shadow-sm">
+                    <div class="card-header bg-white border-0">
+                        <h6 class="fw-bold mb-0">Contacts</h6>
+                    </div>
+                    <div class="card-body p-0">
+                        {% for friend in friends %}
+                        <a href="{% url 'view_conversation' friend.id %}" 
+                           class="d-flex align-items-center p-3 text-dark text-decoration-none hover-bg-gray">
+                            <img src="{{ friend.profile_picture.url|default:'static/images/default_profile_picture.png' }}" 
+                                 class="rounded-circle me-2" width="36" height="36">
+                            <span>{{ friend.first_name }}</span>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends 'SIJI/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Décision sur la Suite du Dossier : {{ dossier.numerodossier }}</h2>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card mt-4">
+        <div class="card-header">
+            <h4>Détails du Dossier</h4>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Prévisions :</strong> {{ dossier.previsions }}</p>
+                    <p><strong>Description :</strong> {{ dossier.description }}</p>
+                    <p><strong>Date de création :</strong> {{ dossier.datecreation|date:"d/m/Y" }}</p>
+                    <p><strong>Prévenu :</strong> {{ dossier.prevenu.get_full_name|default:dossier.prevenu.idnn }}</p>
+                    <p><strong>Plaignant :</strong> {{ dossier.plaignant }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>OPJ Créateur :</strong> {{ dossier.opj_createur.get_full_name|default:"N/A" }}</p>
+                    <p><strong>Statut actuel :</strong> {{ dossier.get_statut_display }}</p>
+                    <p><strong>Parquet :</strong> {{ dossier.parquet.nom|default:"N/A" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header">
+            <h4>Prendre une décision</h4>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="decision" class="form-label">Choisissez une action :</label>
+                    <select class="form-select" id="decision" name="decision" required onchange="toggleMagistratSelect(this.value)">
+                        <option value="" selected disabled>--- Sélectionner ---</option>
+                        <option value="classer">Classer sans suite (Dossier fermé)</option>
+                        <option value="poursuivre">Poursuivre (Transmettre au Magistrat)</option>
+                    </select>
+                </div>
+
+                <div class="mb-3" id="magistrat-select-div" style="display: none;">
+                    <label for="magistrat_assigne" class="form-label">Assigner à un Magistrat Instructeur :</label>
+                    <select class="form-select" id="magistrat_assigne" name="magistrat_assigne">
+                        <option value="" selected disabled>--- Sélectionner un Magistrat ---</option>
+                        {% for magistrat in magistrats %}
+                            <option value="{{ magistrat.id }}">{{ magistrat.get_full_name|default:magistrat.username }}</option>
+                        {% empty %}
+                            <option value="" disabled>Aucun magistrat disponible dans ce parquet</option>
+                        {% endfor %}
+                    </select>
+                    <small class="form-text text-muted">Sélectionnez un magistrat du même parquet pour l'instruction du dossier.</small>
+                </div>
+
+                <div class="alert alert-info" id="classement-info" style="display: none;">
+                    <h6>Information sur le classement :</h6>
+                    <p>En cas de classement sans suite, le dossier sera automatiquement retourné au secrétaire et marqué comme "Classé sans suite". Le secrétaire pourra consulter le dossier mais ne pourra plus le modifier ni le transférer.</p>
+                </div>
+
+                <div class="alert alert-warning" id="poursuite-info" style="display: none;">
+                    <h6>Information sur la poursuite :</h6>
+                    <p>En cas de poursuite, le dossier sera transmis au magistrat sélectionné pour instruction. Le magistrat pourra ensuite prendre une décision (non-lieu ou renvoi au tribunal).</p>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Confirmer la décision</button>
+                <a href="{% url 'dashboard_procureur' %}" class="btn btn-secondary">Annuler</a>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleMagistratSelect(decision) {
+    const magistratDiv = document.getElementById('magistrat-select-div');
+    const magistratSelect = document.getElementById('magistrat_assigne');
+    const classementInfo = document.getElementById('classement-info');
+    const poursuiteInfo = document.getElementById('poursuite-info');
+    
+    // Masquer toutes les informations
+    classementInfo.style.display = 'none';
+    poursuiteInfo.style.display = 'none';
+    
+    if (decision === 'poursuivre') {
+        magistratDiv.style.display = 'block';
+        magistratSelect.required = true;
+        poursuiteInfo.style.display = 'block';
+    } else if (decision === 'classer') {
+        magistratDiv.style.display = 'none';
+        magistratSelect.required = false;
+        magistratSelect.value = ''; // Réinitialiser la sélection
+        classementInfo.style.display = 'block';
+    } else {
+        magistratDiv.style.display = 'none';
+        magistratSelect.required = false;
+        magistratSelect.value = ''; // Réinitialiser la sélection
+    }
+}
+
+// Initialiser au chargement de la page au cas où le formulaire est rechargé après une erreur
+document.addEventListener('DOMContentLoaded', function() {
+    const decisionSelect = document.getElementById('decision');
+    if (decisionSelect) {
+        toggleMagistratSelect(decisionSelect.value);
+    }
+});
+</script>
+
+{% endblock %}

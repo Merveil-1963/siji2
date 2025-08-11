@@ -1,0 +1,61 @@
+{% extends 'SIJI/base.html' %}
+{% load static %}
+
+{% block title %}Détenus{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <h2 class="mt-4">Liste des Détenus</h2>
+            
+            <div class="card">
+                <div class="card-body">
+                    {% if detenus %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Nom</th>
+                                        <th>Postnom</th>
+                                        <th>Prénom</th>
+                                        <th>Date de Naissance</th>
+                                        <th>Casier</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for detenu in detenus %}
+                                    <tr>
+                                        <td>{{ detenu.nom }}</td>
+                                        <td>{{ detenu.postnom }}</td>
+                                        <td>{{ detenu.prenom }}</td>
+                                        <td>{{ detenu.datenaissance|date:"d/m/Y" }}</td>
+                                        <td>
+                                            {% if detenu.casier %}
+                                                <a href="{% url 'consulter_casier' %}" class="btn btn-sm btn-info">
+                                                    <i class="fas fa-eye"></i> Consulter
+                                                </a>
+                                            {% else %}
+                                                Pas de casier
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'valider_sorties' detenu.id %}" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-check-circle"></i> Valider Sortie
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-center">Aucun détenu enregistré.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

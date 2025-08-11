@@ -1,0 +1,168 @@
+{% extends 'SIJI/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2><i class="fas fa-plus-circle text-primary"></i> Créer un Casier Judiciaire</h2>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="row">
+        <!-- Informations de la Farde -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-folder"></i> Informations de la Farde</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Numéro Farde :</strong> {{ farde.numero_farde }}</p>
+                    <p><strong>Type d'Infraction :</strong> {{ farde.type_infraction|default:"-" }}</p>
+                    <p><strong>Date d'Ouverture :</strong> {{ farde.date_ouverture|date:"d/m/Y" }}</p>
+                    <p><strong>Type de Farde :</strong> {{ farde.get_type_farde_display }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations du Dossier -->
+        <div class="col-md-6">
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-file-alt"></i> Informations du Dossier</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Numéro Dossier :</strong> {{ dossier.numerodossier }}</p>
+                    <p><strong>Titre :</strong> {{ dossier.titre }}</p>
+                    <p><strong>Description :</strong> {{ dossier.description|truncatechars:100 }}</p>
+                    <p><strong>Date Création :</strong> {{ dossier.datecreation|date:"d/m/Y" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informations de la Personne -->
+    <div class="card mb-4">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0"><i class="fas fa-user"></i> Personne Condamnée</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Nom Complet :</strong> {{ prevenu.nom }} {{ prevenu.postnom }} {{ prevenu.prenom }}</p>
+                    <p><strong>IDNN :</strong> <span class="badge bg-info">{{ prevenu.idnn }}</span></p>
+                    <p><strong>Genre :</strong> {{ prevenu.get_genre_display }}</p>
+                    <p><strong>Date de Naissance :</strong> {{ prevenu.date_naissance|date:"d/m/Y"|default:"-" }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Profession :</strong> {{ prevenu.profession|default:"-" }}</p>
+                    <p><strong>Adresse :</strong> {{ prevenu.adresse|default:"-" }}</p>
+                    <p><strong>Téléphone :</strong> {{ prevenu.telephone|default:"-" }}</p>
+                    <p><strong>Email :</strong> {{ prevenu.email|default:"-" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Informations de la Condamnation -->
+    <div class="card mb-4">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0"><i class="fas fa-gavel"></i> Détails de la Condamnation</h5>
+        </div>
+        <div class="card-body">
+            {% for peine in peines %}
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <strong>Juge :</strong> {{ peine.juge|default:"-" }}
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Date Décision :</strong> {{ peine.date_decision|date:"d/m/Y"|default:"-" }}
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Type de Peine :</strong> {{ peine.get_type_peine_display }}
+                    </div>
+                    <div class="col-md-3">
+                        <strong>Durée :</strong> 
+                        {% if peine.duree %}
+                            {{ peine.duree }} jours
+                        {% else %}
+                            Non spécifiée
+                        {% endif %}
+                    </div>
+                </div>
+                {% if peine.notes %}
+                    <div class="row">
+                        <div class="col-12">
+                            <strong>Notes :</strong> {{ peine.notes }}
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Informations du Casier -->
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-folder-open"></i> Informations du Casier à Créer</h5>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <strong>Casiers existants pour cette personne :</strong> {{ casiers_existants }}
+            </div>
+            
+            {% if casiers_existants == 0 %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Premier casier :</strong> Ce sera le casier #1 pour cette personne.
+                </div>
+            {% else %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <strong>Nouveau casier :</strong> Ce sera le casier #{{ prochain_numero_casier }} pour cette personne.
+                </div>
+            {% endif %}
+
+            <p><strong>ID du Casier :</strong> CAS-{{ prevenu.idnn }}-{{ prochain_numero_casier }}</p>
+            <p><strong>Inspecteur Responsable :</strong> {{ request.user.get_full_name }}</p>
+        </div>
+    </div>
+
+    <!-- Formulaire de Confirmation -->
+    <div class="card">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0"><i class="fas fa-check"></i> Confirmation</h5>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    {{ form.historique.label_tag }}
+                    {{ form.historique }}
+                    {% if form.historique.errors %}
+                        <div class="text-danger small">{{ form.historique.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Attention :</strong> Cette action créera un nouveau casier judiciaire pour {{ prevenu.nom }} {{ prevenu.postnom }} {{ prevenu.prenom }} (IDNN: {{ prevenu.idnn }}).
+                </div>
+                
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-plus-circle"></i> Créer le Casier #{{ prochain_numero_casier }}
+                    </button>
+                    <a href="{% url 'fardes_condamnees_inspecteur' %}" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-times"></i> Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %} 

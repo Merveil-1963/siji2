@@ -1,0 +1,60 @@
+{% extends 'SIJI/base.html' %}
+
+{% block title %}Supprimer le dossier{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">Confirmer la suppression</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h5>Attention !</h5>
+                        <p>Vous êtes sur le point de supprimer le dossier suivant :</p>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">Informations du dossier</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>Numéro de dossier :</strong> {{ dossier.numerodossier }}</p>
+                            <p><strong>Titre :</strong> {{ dossier.titre }}</p>
+                            <p><strong>Date de création :</strong> {{ dossier.date_creation }}</p>
+                            <p><strong>Statut :</strong> {{ dossier.statut }}</p>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">Informations du prévenu</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>IDNN :</strong> {{ civile_info.idnn }}</p>
+                            <p><strong>Nom complet :</strong> {{ civile_info.nom }} {{ civile_info.postnom }} {{ civile_info.prenom }}</p>
+                            <p><strong>Date de naissance :</strong> {{ civile_info.date_naissance }}</p>
+                            <p><strong>Adresse :</strong> {{ civile_info.adresse }}</p>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-danger">
+                        <p><strong>Cette action est irréversible !</strong></p>
+                        <p>La suppression entraînera la perte définitive de toutes les informations associées à ce dossier et au prévenu.</p>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-group text-center">
+                            <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+                            <a href="{% url 'detail_dossier' dossier.numerodossier %}" class="btn btn-secondary">Annuler</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

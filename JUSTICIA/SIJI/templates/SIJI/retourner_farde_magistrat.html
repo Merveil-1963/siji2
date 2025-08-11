@@ -1,0 +1,340 @@
+{% extends 'SIJI/base.html' %}
+
+{% block content %}
+<div class="container-fluid px-4 py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- En-tête avec titre et icône -->
+            <div class="page-header mb-5">
+                <div class="row align-items-center">
+                    <div class="col-12">
+                        <div class="d-flex align-items-center justify-content-center mb-3">
+                            <div class="header-icon bg-gradient-warning me-3">
+                                <i class="fas fa-share-square fa-2x text-white"></i>
+                            </div>
+                            <div>
+                                <h1 class="mb-0 fw-bold text-dark text-center">Retourner le Dossier au Secrétaire</h1>
+                                <p class="text-muted mb-0 text-center">Corrections requises avant validation</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte principale -->
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-white border-0 py-4">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <h4 class="mb-0 fw-bold text-dark">
+                            <i class="fas fa-folder-open me-2 text-warning"></i>
+                            Dossier : {{ dossier.numerodossier }}
+                        </h4>
+                        <div class="badge bg-light text-dark">
+                            <i class="fas fa-user-shield me-1"></i>
+                            Chef de Division
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body p-5">
+                    {% if messages %}
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            <div class="d-flex align-items-center">
+                                <i class="fas {% if message.tags == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %} me-2"></i>
+                                <div>{{ message }}</div>
+                                <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <!-- Informations dossier -->
+                    <div class="dossier-info mb-5">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="info-card bg-light p-4 rounded-3 h-100">
+                                    <h6 class="text-muted mb-3"><i class="fas fa-heading me-2"></i>Titre du dossier</h6>
+                                    <p class="fw-semibold mb-0">{{ dossier.previsions }}</p>
+                                </div>
+                            </div>
+                           
+                        </div>
+                    </div>
+                    
+                    <!-- Formulaire -->
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        <div class="form-group mb-4">
+                            <label for="message_retour" class="form-label fw-bold">
+                                <i class="fas fa-comment-alt me-2 text-warning"></i>
+                                Message de retour
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0">
+                                    <i class="fas fa-pen-fancy text-muted"></i>
+                                </span>
+                                <textarea name="message_retour" id="message_retour" 
+                                          class="form-control ps-3" rows="6"
+                                          placeholder="Expliquez en détail pourquoi le dossier doit être retourné au secrétaire et ce qui doit être corrigé..."
+                                          required></textarea>
+                            </div>
+                            <div class="invalid-feedback">
+                                Veuillez fournir un message expliquant les corrections nécessaires.
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-5 pt-3 border-top">
+                            <a href="" 
+                               class="btn btn-lg btn-outline-secondary rounded-pill px-4">
+                                <i class="fas fa-arrow-left me-2"></i>Annuler
+                            </a>
+                            <button type="submit" class="btn btn-lg btn-warning rounded-pill px-4 shadow-sm">
+                                <i class="fas fa-paper-plane me-2"></i>Retourner le Dossier
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Actions rapides en bas -->
+            <div class="row g-4 mt-4">
+                <div class="col-lg-4">
+                    <a href="{% url 'dashboard_chef_division' %}" class="quick-action-btn quick-action-secondary text-decoration-none">
+                        <div class="quick-action-icon bg-gradient-secondary">
+                            <i class="fas fa-tachometer-alt fa-lg text-white"></i>
+                        </div>
+                        <div class="quick-action-text">
+                            <strong>Tableau de Bord</strong>
+                            <small class="d-block opacity-75">Retour à l'accueil</small>
+                        </div>
+                        <div class="quick-action-arrow">→</div>
+                    </a>
+                </div>
+                
+                <div class="col-lg-4">
+                    <a href="" class="quick-action-btn quick-action-primary text-decoration-none">
+                        <div class="quick-action-icon bg-gradient-primary">
+                            <i class="fas fa-list-ol me-2 text-white"></i>
+                        </div>
+                        <div class="quick-action-text">
+                            <strong>Mes Dossiers</strong>
+                            <small class="d-block opacity-75">Voir tous les dossiers</small>
+                        </div>
+                        <div class="quick-action-arrow">→</div>
+                    </a>
+                </div>
+                
+                <div class="col-lg-4">
+                    <a href="#" class="quick-action-btn quick-action-success text-decoration-none">
+                        <div class="quick-action-icon bg-gradient-success">
+                            <i class="fas fa-history fa-lg text-white"></i>
+                        </div>
+                        <div class="quick-action-text">
+                            <strong>Historique</strong>
+                            <small class="d-block opacity-75">Voir l'historique</small>
+                        </div>
+                        <div class="quick-action-arrow">→</div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Styles -->
+<style>
+.page-header {
+    background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(224, 168, 0, 0.1) 100%);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.header-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 30px rgba(255, 193, 7, 0.3);
+}
+
+.card {
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.info-card {
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+    background: linear-gradient(to bottom, #ffffff, #f8f9fa);
+}
+
+.info-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+    border-color: rgba(255, 193, 7, 0.3);
+}
+
+.form-control, .input-group-text {
+    border-radius: 12px;
+}
+
+.form-control:focus {
+    border-color: #ffc107;
+    box-shadow: 0 0 0 0.25rem rgba(255, 193, 7, 0.25);
+}
+
+textarea.form-control {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.btn-warning {
+    background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+    border: none;
+    color: #212529;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.btn-warning:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 193, 7, 0.4);
+    color: #212529;
+}
+
+.btn-outline-secondary:hover {
+    background-color: #6c757d;
+    color: white;
+}
+
+.quick-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    border-radius: 15px;
+    text-decoration: none;
+    color: white;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.quick-action-btn.quick-action-primary {
+    background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%);
+    box-shadow: 0 5px 20px rgba(13, 110, 253, 0.3);
+}
+
+.quick-action-btn.quick-action-secondary {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+    box-shadow: 0 5px 20px rgba(108, 117, 125, 0.3);
+}
+
+.quick-action-btn.quick-action-success {
+    background: linear-gradient(135deg, #198754 0%, #157347 100%);
+    box-shadow: 0 5px 20px rgba(25, 135, 84, 0.3);
+}
+
+.quick-action-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.2) !important;
+    backdrop-filter: blur(5px);
+}
+
+.quick-action-arrow {
+    font-size: 20px;
+    font-weight: bold;
+    transition: transform 0.3s ease;
+}
+
+.quick-action-btn:hover {
+    transform: translateY(-3px);
+}
+
+.quick-action-btn:hover .quick-action-arrow {
+    transform: translateX(5px);
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card {
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@media (max-width: 768px) {
+    .page-header {
+        padding: 1.5rem;
+    }
+    
+    .header-icon {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .btn-lg {
+        padding: 0.5rem 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .container-fluid {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    
+    .quick-action-btn {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Validation du formulaire
+    (function() {
+        'use strict'
+        var forms = document.querySelectorAll('.needs-validation')
+        Array.prototype.slice.call(forms)
+            .forEach(function(form) {
+                form.addEventListener('submit', function(event) {
+                    if (!form.checkValidity()) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                }, false)
+            })
+    })()
+    
+    // Animation des éléments
+    document.querySelectorAll('.card, .info-card').forEach((el, index) => {
+        el.style.animationDelay = `${index * 0.1}s`;
+    });
+});
+</script>
+{% endblock %}

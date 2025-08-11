@@ -1,0 +1,24 @@
+{% extends 'SIJI/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Remplir la Permission de Sortie</h2>
+    <div class="card mt-3">
+        <div class="card-body">
+            <h5>Farde : {{ farde.numero_farde }}</h5>
+            <p><strong>Personne concernée :</strong> {{ farde.dossiers.first.prevenu.get_full_name }}</p>
+            <p><strong>Date de condamnation :</strong> {{ peine.date_decision|date:"d/m/Y" }}</p>
+            <p><strong>Durée de la peine :</strong> {{ peine.duree }} jours</p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="motif" class="form-label">Motif de la permission</label>
+                    <input type="text" class="form-control" id="motif" name="motif" value="Fin de peine">
+                </div>
+                <button type="submit" class="btn btn-primary">Créer la permission de sortie</button>
+                <a href="{% url 'dashboard_chef_prison' %}" class="btn btn-secondary ms-2">Annuler</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %} 

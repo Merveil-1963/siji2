@@ -1,0 +1,55 @@
+{% extends 'SIJI/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Dossiers/Fardes Assignés pour Instruction</h2>
+    <a href="{% url 'dashboard_magistrat' %}" class="btn btn-secondary mb-3">Retour au Tableau de Bord</a>
+    <div class="card">
+        <div class="card-header">
+            <h4>Dossiers/Fardes Assignés pour Instruction</h4>
+        </div>
+        <div class="card-body">
+            {% if dossiers %}
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Numéro Dossier</th>
+                            <th>Numéro Farde</th>
+                            <th>Titre</th>
+                            <th>Date Assignation (approx.)</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dossier in dossiers %}
+                            <tr>
+                                <td>{{ dossier.numerodossier }}</td>
+                                <td>{{ dossier.farde.numero_farde|default:"N/A" }}</td>
+                                <td>{{ dossier.titre }}</td>
+                                <td>{{ dossier.farde.dateinscription|date:"d/m/Y"|default:"N/A" }}</td>
+                                <td>
+                                    <a href="{% url 'detail_dossier_magistrat' dossier.numerodossier %}" class="btn btn-sm btn-primary">Consulter</a>
+                                    {% if dossier.farde %}
+                                        <a href="{% url 'instruire_farde' dossier.farde.id %}" class="btn btn-sm btn-info">Instruire</a>
+                                        <a href="{% url 'decider_suite_magistrat' dossier.farde.numero_farde %}" class="btn btn-sm btn-warning">Décider (Non-lieu/Renvoi)</a>
+                                    {% else %}
+                                        <span class="text-muted">Farde non trouvée</span>
+                                    {% endif %}
+                                    {% if dossier.magistrat_assigne == user %}
+                                        <form method="post" action="{% url 'retourner_dossier_chef_division' dossier.numerodossier %}" style="display:inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-secondary" onclick="return confirm('Confirmer le retour de ce dossier au chef de division ?');">Retourner au Chef de Division</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>Aucun dossier assigné pour instruction.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %} 

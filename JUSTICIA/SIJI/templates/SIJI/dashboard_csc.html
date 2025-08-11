@@ -1,0 +1,36 @@
+{% extends 'SIJI/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- En-tête de bienvenue -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="h4 mb-0">Tableau de bord - BCS</h2>
+                </div>
+                <div class="card-body">
+                    <p class="lead mb-0">
+                        Bienvenue <span class="font-weight-bold text-primary">{{ user.get_full_name|default:user.username }}</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Section actions -->
+            <div class="text-center">
+                <a href="{% url 'register' %}" class="btn btn-success btn-lg px-4">
+                    <i class="fas fa-user-plus mr-2"></i>Créer un compte
+                </a>
+            </div>
+
+            <!-- Espace pour contenu spécifique BCS -->
+            <div class="mt-5">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    Section pour le contenu spécifique BCS
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

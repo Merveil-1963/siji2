@@ -1,0 +1,94 @@
+{% extends 'SIJI/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Tableau de Bord - Procureur de la République</h2>
+    <p>Bienvenue {{ user.get_full_name|default:user.username }}</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card mt-4">
+        <div class="card-header">
+            <h4>Dossiers Reçus du Chef de Division (en attente de décision)</h4>
+        </div>
+        <div class="card-body">
+            {% if dossiers %}
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Numéro Dossier</th>
+                            <th>Prévisions</th>
+                            <th>Date Création</th>
+                            <th>OPJ Créateur</th>
+                            <th>Chef Division</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for dossier in dossiers %}
+                            <tr>
+                                <td>{{ dossier.numerodossier }}</td>
+                                <td>{{ dossier.previsions }}</td>
+                                <td>{{ dossier.datecreation|date:"d/m/Y" }}</td>
+                                <td>{{ dossier.opj_createur.get_full_name|default:"N/A" }}</td>
+                                <td>{{ dossier.chef_division_assigne.get_full_name|default:"N/A" }}</td>
+                                <td>
+                                    <!-- Lien vers la page de décision -->
+                                    <a href="{% url 'decider_suite_dossier' dossier.numerodossier %}" class="btn btn-sm btn-warning">Décider de la suite</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p>Aucun dossier en attente de décision.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Section pour les dossiers classés -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h4>Dossiers Classés Sans Suite</h4>
+        </div>
+        <div class="card-body">
+            {% with dossiers_classes=dossiers|default:[] %}
+                {% if dossiers_classes %}
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Numéro Dossier</th>
+                                <th>Prévisions</th>
+                                <th>Date de Classement</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for dossier in dossiers_classes %}
+                                {% if dossier.statut == 'classement_sans_suite' %}
+                                    <tr>
+                                        <td>{{ dossier.numerodossier }}</td>
+                                        <td>{{ dossier.previsions }}</td>
+                                        <td>{{ dossier.date_decision_procureur|date:"d/m/Y"|default:"N/A" }}</td>
+                                        <td><span class="badge bg-secondary">{{ dossier.get_statut_display }}</span></td>
+                                    </tr>
+                                {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p>Aucun dossier classé sans suite.</p>
+                {% endif %}
+            {% endwith %}
+        </div>
+    </div>
+
+</div>
+{% endblock %} 

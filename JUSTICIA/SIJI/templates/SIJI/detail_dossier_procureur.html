@@ -1,0 +1,527 @@
+{% extends 'SIJI/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid px-4 py-5 dossier-detail-container">
+    <div class="row">
+        <div class="col-12">
+            <!-- En-tête amélioré -->
+            <div class="page-header mb-5 shadow-sm rounded-3">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="header-icon bg-gradient-primary me-3 shadow">
+                                <i class="fas fa-balance-scale fa-2x text-white"></i>
+                            </div>
+                            <div>
+                                <h1 class="mb-0 fw-bold text-dark">Détails du Dossier - Procureur</h1>
+                                <p class="text-muted mb-0">N° {{ dossier.numerodossier }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <div class="status-badge">
+                            <span class="badge bg-{% if dossier.statut == 'transmis_procureur' %}info{% else %}secondary{% endif %} fs-6 px-3 py-2 shadow-sm">
+                                <i class="fas fa-{% if dossier.statut == 'transmis_procureur' %}hourglass-half{% else %}check-circle{% endif %} me-2"></i>
+                                {{ dossier.get_statut_display }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Informations générales - Carte améliorée -->
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100 hover-effect">
+                        <div class="card-header bg-gradient-primary text-white border-0 py-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-info-circle me-2 fa-lg"></i>
+                                <h5 class="mb-0 fw-bold">Informations Générales</h5>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="info-grid">
+                                <div class="info-item hover-highlight">
+                                    <div class="info-label">
+                                        <i class="fas fa-hashtag text-primary me-2"></i>Numéro du dossier
+                                    </div>
+                                    <div class="info-value">{{ dossier.numerodossier }}</div>
+                                </div>
+                                
+                                <div class="info-item hover-highlight">
+                                    <div class="info-label">
+                                        <i class="fas fa-calendar-plus text-primary me-2"></i>Date de création
+                                    </div>
+                                    <div class="info-value">{{ dossier.datecreation|date:"d/m/Y" }}</div>
+                                </div>
+                                
+                                <div class="info-item hover-highlight">
+                                    <div class="info-label">
+                                        <i class="fas fa-heading text-primary me-2"></i>Prévisions
+                                    </div>
+                                    <div class="info-value">{{ dossier.previsions }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personnes concernées - Carte améliorée -->
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100 hover-effect">
+                        <div class="card-header bg-gradient-info text-white border-0 py-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-users me-2 fa-lg"></i>
+                                <h5 class="mb-0 fw-bold">Personnes Concernées</h5>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="info-grid">
+                                <div class="info-item hover-highlight">
+                                    <div class="info-label">
+                                        <i class="fas fa-user-shield text-info me-2"></i>Prévenu
+                                    </div>
+                                    <div class="info-value">{{ dossier.prevenu.get_full_name }}</div>
+                                </div>
+                                
+                                <div class="info-item hover-highlight">
+                                    <div class="info-label">
+                                        <i class="fas fa-user-tie text-info me-2"></i>Plaignant
+                                    </div>
+                                    <div class="info-value">{{ dossier.plaignant }}</div>
+                                </div>
+                                
+                                <div class="info-item hover-highlight">
+                                    <div class="info-label">
+                                        <i class="fas fa-user-friends text-info me-2"></i>Témoins
+                                    </div>
+                                    <div class="info-value">{{ dossier.temoins|default:"Aucun témoin" }}</div>
+                                </div>
+                                
+                                <div class="info-item hover-highlight">
+                                    <div class="info-label">
+                                        <i class="fas fa-user-police text-info me-2"></i>OPJ créateur
+                                    </div>
+                                    <div class="info-value">{{ dossier.opj_createur.get_full_name|default:"Non assigné" }}</div>
+                                </div>
+                                
+                                <div class="info-item hover-highlight">
+                                    <div class="info-label">
+                                        <i class="fas fa-user-secret text-info me-2"></i>Secrétaire assigné
+                                    </div>
+                                    <div class="info-value">{{ dossier.secretaire_assigne.get_full_name|default:"Non assigné" }}</div>
+                                </div>
+                                
+                                <div class="info-item hover-highlight">
+                                    <div class="info-label">
+                                        <i class="fas fa-user-tie text-info me-2"></i>Chef de division
+                                    </div>
+                                    <div class="info-value">{{ dossier.chef_division_assigne.get_full_name|default:"Non assigné" }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Informations du prévenu - Carte améliorée -->
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100 hover-effect">
+                        <div class="card-header bg-gradient-success text-white border-0 py-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-user me-2 fa-lg"></i>
+                                <h5 class="mb-0 fw-bold">Informations du Prévenu</h5>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row">
+                                <div class="col-md-4 text-center mb-3">
+                                    {% if dossier.prevenu.photo %}
+                                        <div class="photo-container d-inline-block shadow">
+                                            <img src="{{ dossier.prevenu.photo.url }}" 
+                                                 alt="Photo du prévenu" 
+                                                 class="prevenu-photo img-fluid rounded-3" 
+                                                 onclick="showPhotoModal(this.src)"
+                                                 style="cursor: pointer;">
+                                        </div>
+                                        <p class="text-muted mt-2 mb-0">
+                                            <small><i class="fas fa-click me-1"></i>Cliquez pour agrandir</small>
+                                        </p>
+                                    {% else %}
+                                        <div class="photo-placeholder d-flex flex-column align-items-center justify-content-center">
+                                            <i class="fas fa-user-slash fa-3x text-muted mb-2"></i>
+                                            <span class="text-muted">Photo non disponible</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="info-grid">
+                                        <div class="info-item hover-highlight">
+                                            <div class="info-label">
+                                                <i class="fas fa-id-card text-success me-2"></i>IDNN
+                                            </div>
+                                            <div class="info-value">{{ dossier.prevenu.idnn }}</div>
+                                        </div>
+                                        
+                                        <div class="info-item hover-highlight">
+                                            <div class="info-label">
+                                                <i class="fas fa-venus-mars text-success me-2"></i>Genre
+                                            </div>
+                                            <div class="info-value">{{ dossier.prevenu.get_genre_display }}</div>
+                                        </div>
+                                        
+                                        <div class="info-item hover-highlight">
+                                            <div class="info-label">
+                                                <i class="fas fa-birthday-cake text-success me-2"></i>Date de naissance
+                                            </div>
+                                            <div class="info-value">
+                                                {{ dossier.prevenu.date_naissance|date:"d/m/Y"|default:"Non renseigné" }}
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="info-item hover-highlight">
+                                            <div class="info-label">
+                                                <i class="fas fa-briefcase text-success me-2"></i>Profession
+                                            </div>
+                                            <div class="info-value">{{ dossier.prevenu.profession|default:"Non renseigné" }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coordonnées du prévenu - Carte améliorée -->
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100 hover-effect">
+                        <div class="card-header bg-gradient-warning text-white border-0 py-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-address-card me-2 fa-lg"></i>
+                                <h5 class="mb-0 fw-bold">Coordonnées du Prévenu</h5>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="info-grid">
+                                <div class="info-item hover-highlight">
+                                    <div class="info-label">
+                                        <i class="fas fa-home text-warning me-2"></i>Adresse
+                                    </div>
+                                    <div class="info-value">{{ dossier.prevenu.adresse|default:"Non renseigné" }}</div>
+                                </div>
+                                
+                                <div class="info-item hover-highlight">
+                                    <div class="info-label">
+                                        <i class="fas fa-phone text-warning me-2"></i>Téléphone
+                                    </div>
+                                    <div class="info-value">{{ dossier.prevenu.telephone|default:"Non renseigné" }}</div>
+                                </div>
+                                
+                                <div class="info-item hover-highlight">
+                                    <div class="info-label">
+                                        <i class="fas fa-envelope text-warning me-2"></i>Email
+                                    </div>
+                                    <div class="info-value">{{ dossier.prevenu.email|default:"Non renseigné" }}</div>
+                                </div>
+                                
+                                <div class="info-item hover-highlight">
+                                    <div class="info-label">
+                                        <i class="fas fa-map-marker-alt text-warning me-2"></i>Localisation
+                                    </div>
+                                    <div class="info-value">
+                                        {{ dossier.prevenu.province|default:"" }} 
+                                        {{ dossier.prevenu.ville|default:"" }} 
+                                        {{ dossier.prevenu.commune|default:"" }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dates importantes - Carte améliorée -->
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm hover-effect">
+                        <div class="card-header bg-gradient-danger text-white border-0 py-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-calendar-alt me-2 fa-lg"></i>
+                                <h5 class="mb-0 fw-bold">Dates Importantes</h5>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <div class="date-card bg-light rounded p-3 text-center hover-highlight">
+                                        <div class="date-icon mb-2">
+                                            <i class="fas fa-handcuffs fa-2x text-danger"></i>
+                                        </div>
+                                        <h6>Arrestation</h6>
+                                        <p class="mb-0">{{ dossier.date_arrestation|date:"d/m/Y"|default:"-" }}</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="date-card bg-light rounded p-3 text-center hover-highlight">
+                                        <div class="date-icon mb-2">
+                                            <i class="fas fa-gavel fa-2x text-danger"></i>
+                                        </div>
+                                        <h6>Mandat d'arrêt</h6>
+                                        <p class="mb-0">{{ dossier.date_mandat_arret|date:"d/m/Y"|default:"-" }}</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="date-card bg-light rounded p-3 text-center hover-highlight">
+                                        <div class="date-icon mb-2">
+                                            <i class="fas fa-check-circle fa-2x text-danger"></i>
+                                        </div>
+                                        <h6>Confirmation</h6>
+                                        <p class="mb-0">{{ dossier.date_confirmation|date:"d/m/Y"|default:"-" }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preuves et documents - Carte améliorée -->
+                {% if dossier.preuve_upload %}
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm hover-effect">
+                        <div class="card-header bg-gradient-secondary text-white border-0 py-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-file-alt me-2 fa-lg"></i>
+                                <h5 class="mb-0 fw-bold">Preuves et Documents</h5>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <div>
+                                    <i class="fas fa-paperclip fa-2x text-secondary me-3"></i>
+                                    <span>Document joint</span>
+                                </div>
+                                <a href="{{ dossier.preuve_upload.url }}" class="btn btn-outline-primary btn-sm rounded-pill shadow-sm hover-grow" download>
+                                    <i class="fas fa-download me-1"></i>Télécharger
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="info-item hover-highlight">
+                    <div class="info-label">
+                        <i class="fas fa-align-left text-primary me-2"></i>Description
+                    </div>
+                    <div class="info-value">{{ dossier.description }}</div>
+                </div>
+                {% endif %}
+
+                <!-- Notifications - Carte améliorée -->
+                {% if notifications %}
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm hover-effect">
+                        <div class="card-header bg-gradient-info text-white border-0 py-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-bell me-2 fa-lg"></i>
+                                <h5 class="mb-0 fw-bold">Historique des Notifications</h5>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="timeline">
+                                {% for notification in notifications %}
+                                <div class="timeline-item {% if notification.lue %}timeline-item-read{% else %}timeline-item-unread{% endif %}">
+                                    <div class="timeline-icon">
+                                        <i class="fas fa-{% if notification.lue %}check-circle{% else %}exclamation-circle{% endif %}"></i>
+                                    </div>
+                                    <div class="timeline-content">
+                                        <div class="timeline-header">
+                                            <span class="timeline-date">{{ notification.date_creation|date:"d/m/Y H:i" }}</span>
+                                            {% if not notification.lue %}
+                                            <span class="badge bg-warning ms-2">Nouveau</span>
+                                            {% endif %}
+                                        </div>
+                                        <p class="timeline-message">{{ notification.message }}</p>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Actions Procureur - Carte améliorée -->
+                <div class="col-12">
+                    <div class="card border-0 shadow-sm hover-effect">
+                        <div class="card-header bg-gradient-dark text-white border-0 py-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-gavel me-2 fa-lg"></i>
+                                <h5 class="mb-0 fw-bold">Actions Procureur</h5>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="d-flex gap-3 flex-wrap">
+                                <a href="{% url 'dashboard_procureur' %}" class="btn btn-outline-secondary btn-lg rounded-pill px-4 shadow-sm hover-grow">
+                                    <i class="fas fa-tachometer-alt me-2"></i>Tableau de bord
+                                </a>
+                                
+                                {% if dossier.statut == 'transmis_procureur' %}
+                                    <a href="{% url 'decider_suite_dossier' dossier.numerodossier %}" class="btn btn-primary btn-lg rounded-pill px-4 shadow-sm hover-grow">
+                                        <i class="fas fa-gavel me-2"></i>Prendre une décision
+                                    </a>
+                                    
+                                
+                                {% endif %}
+                                
+                                <button onclick="window.print()" class="btn btn-outline-primary btn-lg rounded-pill px-4 shadow-sm hover-grow">
+                                    <i class="fas fa-print me-2"></i>Imprimer
+                                </button>
+                                
+                                {% if dossier.preuve_upload %}
+                                <a href="{{ dossier.preuve_upload.url }}" download class="btn btn-outline-info btn-lg rounded-pill px-4 shadow-sm hover-grow">
+                                    <i class="fas fa-download me-2"></i>Télécharger les preuves
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour la photo -->
+<div class="modal fade" id="photoModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Photo du prévenu</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <img id="modalPhoto" src="" alt="Photo du prévenu" class="img-fluid rounded">
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Styles -->
+<style>
+/* [Conserver les mêmes styles que dans les versions précédentes] */
+
+/* Styles spécifiques pour la timeline des notifications */
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 20px;
+    border-left: 2px solid #dee2e6;
+    padding-left: 25px;
+}
+
+.timeline-item:last-child {
+    padding-bottom: 0;
+    border-left: 2px solid transparent;
+}
+
+.timeline-item-unread {
+    border-left-color: #ffc107;
+}
+
+.timeline-item-read {
+    border-left-color: #28a745;
+}
+
+.timeline-icon {
+    position: absolute;
+    left: -15px;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid;
+}
+
+.timeline-item-unread .timeline-icon {
+    color: #ffc107;
+    border-color: #ffc107;
+}
+
+.timeline-item-read .timeline-icon {
+    color: #28a745;
+    border-color: #28a745;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.timeline-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.timeline-date {
+    color: #6c757d;
+    font-size: 0.85rem;
+}
+
+.timeline-message {
+    margin-bottom: 0;
+}
+
+.date-card {
+    transition: all 0.3s ease;
+    height: 100%;
+}
+
+.date-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.date-icon {
+    color: #dc3545;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialisation des tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    });
+
+    // Gestion de la photo modale
+    window.showPhotoModal = function(src) {
+        const modal = new bootstrap.Modal(document.getElementById('photoModal'));
+        document.getElementById('modalPhoto').src = src;
+        modal.show();
+    };
+
+    // Gestion des erreurs d'image
+    const images = document.querySelectorAll('img');
+    images.forEach(img => {
+        img.onerror = function() {
+            this.style.display = 'none';
+            const placeholder = document.createElement('div');
+            placeholder.className = 'photo-placeholder d-flex flex-column align-items-center justify-content-center';
+            placeholder.innerHTML = '<i class="fas fa-user-slash fa-3x text-muted mb-2"></i><span class="text-muted">Photo non disponible</span>';
+            placeholder.style.cssText = 'width: 200px; height: 250px; border: 2px dashed #ddd; border-radius: 10px;';
+            this.parentNode.replaceChild(placeholder, this);
+        };
+    });
+});
+</script>
+{% endblock %}

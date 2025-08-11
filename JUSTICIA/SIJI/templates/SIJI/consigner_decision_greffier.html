@@ -1,0 +1,63 @@
+{% extends 'SIJI/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Consigner la Décision Judiciaire - Farde : {{ farde.numero_farde }} (Dossier: {{ dossier.numerodossier }})</h2>
+    <p><strong>Greffier :</strong> {{ user.get_full_name|default:user.username }}</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card mt-4">
+        <div class="card-header">
+            <h4>Détails du Dossier et de la Farde</h4>
+        </div>
+        <div class="card-body">
+            <p><strong>Numéro Dossier :</strong> {{ dossier.numerodossier }}</p>
+            <p><strong>Titre :</strong> {{ dossier.titre }}</p>
+            <p><strong>Personne Concernée :</strong> {{ dossier.personne.get_full_name|default:dossier.personne.username }}</p>
+            <p><strong>Magistrat Instructeur :</strong> {{ dossier.magistrat_assigne.get_full_name|default:"N/A" }}</p>
+            <p><strong>Statut Actuel Dossier :</strong> {{ dossier.get_statut_display }}</p>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header">
+            <h4>Enregistrer la Décision Finale</h4>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <!-- Ici, ajouter les champs nécessaires pour enregistrer la décision -->
+                <!-- Exemple: Verdict, Peine, Motifs, Date du jugement -->
+                <div class="mb-3">
+                    <label for="verdict" class="form-label">Verdict :</label>
+                    <input type="text" class="form-control" id="verdict" name="verdict" placeholder="Ex: Coupable, Non coupable, Acquitté..." required>
+                </div>
+                <div class="mb-3">
+                    <label for="peine_details" class="form-label">Détails de la Peine (si applicable) :</label>
+                    <textarea class="form-control" id="peine_details" name="peine_details" rows="3" placeholder="Ex: 5 ans d'emprisonnement, 1000€ d'amende..."></textarea>
+                    <!-- Idéalement, lier à un modèle Peine structuré -->
+                </div>
+                 <div class="mb-3">
+                    <label for="date_jugement" class="form-label">Date du Jugement :</label>
+                    <input type="date" class="form-control" id="date_jugement" name="date_jugement" required>
+                </div>
+                <div class="mb-3">
+                    <label for="motifs_jugement" class="form-label">Motifs du Jugement (résumé) :</label>
+                    <textarea class="form-control" id="motifs_jugement" name="motifs_jugement" rows="4"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success">Consigner la Décision et Archiver</button>
+                <a href="{% url 'dashboard_greffier' %}" class="btn btn-secondary">Annuler</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

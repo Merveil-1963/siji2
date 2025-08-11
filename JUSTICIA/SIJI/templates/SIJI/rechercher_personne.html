@@ -1,0 +1,83 @@
+{% extends 'SIJI/base.html' %}
+{% load static %}
+
+{% block title %}Rechercher Personne{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="text-center">Rechercher une Personne</h3>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    
+                    <form method="get">
+                        <div class="mb-3">
+                            <label for="nom" class="form-label">Nom</label>
+                            <input type="text" name="nom" id="nom" class="form-control" value="{{ request.GET.nom }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="postnom" class="form-label">Postnom</label>
+                            <input type="text" name="postnom" id="postnom" class="form-control" value="{{ request.GET.postnom }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="prenom" class="form-label">Prénom</label>
+                            <input type="text" name="prenom" id="prenom" class="form-control" value="{{ request.GET.prenom }}">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="numerodossier" class="form-label">Numéro de Dossier</label>
+                            <input type="text" name="numerodossier" id="numerodossier" class="form-control" value="{{ request.GET.numerodossier }}">
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">Rechercher</button>
+                        <a href="{% url 'dashboard_dgm' %}" class="btn btn-secondary">Retour</a>
+                    </form>
+                    
+                    {% if personnes %}
+                        <div class="table-responsive mt-4">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Nom</th>
+                                        <th>Postnom</th>
+                                        <th>Prénom</th>
+                                        <th>Role</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for personne in personnes %}
+                                        <tr>
+                                            <td>{{ personne.nom }}</td>
+                                            <td>{{ personne.postnom }}</td>
+                                            <td>{{ personne.prenom }}</td>
+                                            <td>{{ personne.role }}</td>
+                                            <td>
+                                                <a href="{% url 'consulter_casier' %}?personne={{ personne.id }}" class="btn btn-sm btn-info">
+                                                    <i class="fas fa-search"></i> Consulter Casier
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

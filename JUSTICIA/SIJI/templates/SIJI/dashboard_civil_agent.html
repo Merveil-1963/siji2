@@ -1,0 +1,20 @@
+{% extends 'SIJI/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Tableau de Bord - Civil Agent</h2>
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h4>Informations Personnelles</h4>
+                </div>
+                <div class="card-body">
+                    <p>Bienvenue {{ user.nom }} {{ user.prenom }}</p>
+                    <!-- Ajoutez ici les informations spécifiques aux civils agents -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

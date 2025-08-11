@@ -1,0 +1,21 @@
+{% extends 'SIJI/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Recherche de casier judiciaire par IDNN</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="idnn" class="form-label">Numéro IDNN</label>
+            <input type="text" name="idnn" id="idnn" class="form-control" placeholder="Saisir l'IDNN" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Rechercher</button>
+    </form>
+
+    {% if idnn and has_casier %}
+        <div class="mt-4 alert alert-success">
+            <strong>IDNN trouvé :</strong>
+            <a href="{% url 'consolidation_casier_idnn' idnn=idnn %}">{{ idnn }}</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %} 

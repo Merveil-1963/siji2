@@ -1,0 +1,9 @@
+{% extends 'SIJI/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Tableau de bord - BCS</h2>
+    <p>Bienvenue {{ user.get_full_name|default:user.username }}</p>
+    
+    <!-- Ajoute ici les sections spécifiques BCS -->
+</div>
+{% endblock %} 
